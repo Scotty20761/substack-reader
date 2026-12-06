@@ -1,0 +1,869 @@
+<!doctype html><html lang="th" data-lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0f1d"><title>UBS Global TMT Conference — ไฮไลต์วันที่ 2: Semiconductors สหรัฐฯ (NVDA, MU, INTC, AMD, QCOM, LRCX, KLAC, TXN, MCHP, ADI, ON, WDC, GFS)</title><style>
+:root{
+--canvas:#0a0f1d;--surface:#111827;--surface-alt:#0f1626;--surface-raised:#151d2e;
+--border:#1f2a3f;--border-soft:#1a2338;--border-dashed:#24314b;
+/* D14 — the 2026-08-30 re-export warmed the text palette and collapsed four text
+   tokens onto two values. The four NAMES are kept: each call site still says which
+   role it plays, so a future re-split needs no call-site archaeology. */
+--text-strong:#f3f6fb;--text:#e5e7eb;--text-body:#cbd5e1;--text-list:#e5e7eb;
+--text-muted:#cbd5e1;--text-dim:#8f9cb3;--text-dimmer:#7f8ca3;--text-faint:#6b7a94;
+--marker:#4b5b78;--separator:#31405c;
+--accent:#60a5fa;--accent-hover:#93c5fd;--accent-wash:rgba(96,165,250,.09);
+--accent-line:rgba(96,165,250,.28);--warn:#f0b429;--pos:#34d399;--neg:#f87171;--code:#7dd3a8;
+/* D2 — the design face first, the Thai stack appended: per-glyph fallback gives
+   Latin/numerals real mono and Thai a real face inside one mixed label. */
+--mono:'IBM Plex Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Sarabun','IBM Plex Sans Thai',monospace;
+--body:'Sarabun','IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+/* D17 — the other two vars liquid-segmented.js reads (README §Type: "The article
+   defines them at :root"). They are that module's own FALLBACKS: segTab()'s default
+   idle is var(--ink-3). Every segmented-control colour on this page is explicitly
+   toned per README §2/§6 (#f3f6fb / #8f9cb3) via the article's own role-named
+   tokens, so these two are never reached — defined because the README says the
+   article defines them, and so a future call site that does lean on the module's
+   defaults lands on the design's values rather than on nothing. */
+--ink:#e9edf5;--ink-3:#8f9cb3;
+}
+*{box-sizing:border-box}
+html{background:var(--canvas);-webkit-font-smoothing:antialiased}
+body{font-family:var(--body);background:var(--canvas);color:var(--text);
+margin:0;padding:env(safe-area-inset-top) 24px 120px;font-size:18px;line-height:1.85}
+body>*{max-width:1000px;margin-left:auto;margin-right:auto}
+/* D16 — ONE 1000px column, measured in the prototype at 1800px: h1 l=400 w=1000,
+   section l=400 w=1000, h2/prose l=400 w=796. Every direct child is the SAME
+   column (body>* above) so all left edges align; prose gets its 796 measure
+   LEFT-ALIGNED inside it — grid column 1 when the rail exists, the .rn-col cap
+   below when it does not. The previous 796 caps on title/lede/notice/foot made
+   each block centre itself at a different width, which is exactly the ragged
+   left edge the user reported. 796 = 1000 − 168 (rail) − 36 (gap), as D3 says. */
+.rn-col{max-width:796px}
+/* §7 / §9 — the standalone Takeaways / References views span the full column */
+.rn-col.rn-wide{max-width:none}
+::selection{background:rgba(96,165,250,.28)}
+/* 🔒 Rail clearance is THIS page's job. the hub bottombar turns into a fixed 228px
+   left rail (z-index 9000) at desktop widths, and it deliberately skips its own
+   body-padding stylesheet on `data-il-bare` pages — which every article is —
+   because "BARE pages reserve their own room and set their own measure"
+   (hub-bottombar, line 593). The legacy 880px column cleared it only by accident of
+   being narrow: centred at 1440 it started at x=280. A 1000px shell starts at
+   x=220 and the rail eats its first 8px, so the reservation has to be explicit.
+   --il-rail-w is the rail's own live variable (set at hub-bottombar, line 208), so
+   this tracks collapsed (48px) vs expanded (228px) instead of hard-coding either;
+   symmetric, per that file's note that symmetry is what keeps a centred column
+   centred. */
+@media (min-width:1200px){
+body{padding-left:calc(var(--il-rail-w,228px) + 18px);
+padding-right:calc(var(--il-rail-w,228px) + 18px)}
+}
+@media (min-width:1200px) and (prefers-reduced-motion:no-preference){
+body{transition:padding-left .34s cubic-bezier(.45,.05,.2,1),
+padding-right .34s cubic-bezier(.45,.05,.2,1)}
+}
+
+/* header */
+.rn-head{display:flex;justify-content:space-between;align-items:center;gap:24px;
+padding:26px 0 22px;border-bottom:1px solid var(--border)}
+.rn-brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.rn-wordmark{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.14em;
+text-transform:uppercase;color:var(--text)}
+.rn-kicker{font-family:var(--body);font-size:11px;letter-spacing:.06em;
+text-transform:uppercase;color:var(--text-dimmer);white-space:nowrap}
+/* §2 language toggle — a TWO-OPTION GLASS SEGMENTED CONTROL, the same component
+   family as the tab bar, not a plain button (2026-08-30 re-export; D17). Derived
+   from liquid-segmented.js: segShell({fit:true,pad:4,gap:2}) + ';flex:none', with
+   segPill({pad:4,gap:2}) and segTab(active,{tone:#f3f6fb,idle:#8f9cb3,padY:7}).
+   🔒 It gets the UNMODIFIED glass skin — no opaque bed (README §6): it is not
+   pinned over running text, so blur(3px) saturate(170%) is the whole recipe. */
+.rn-lang{position:relative;flex:none;display:flex;flex-direction:row;gap:2px;padding:4px;
+width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+border:none;border-radius:999px;
+background:linear-gradient(225deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 48%,rgba(255,255,255,.007)),
+linear-gradient(0deg,rgba(210,214,220,.13),rgba(210,214,220,.13));
+backdrop-filter:blur(3px) saturate(170%);-webkit-backdrop-filter:blur(3px) saturate(170%);
+box-shadow:inset 0 0 0 .5px rgba(255,255,255,.135),inset 0 0 0 1px rgba(255,255,255,.095),
+inset 0 0 0 1.5px rgba(255,255,255,.06),inset -1.3px 2px 0 -1.1px rgba(255,255,255,.5),
+inset 1.5px -1.5px 0 -1.1px rgba(255,255,255,.32),inset -0.3px -1px 3px 0 rgba(0,0,0,.18),
+inset 0 2.5px 3px -2px rgba(0,0,0,.3),0 1px 4px rgba(0,0,0,.17),0 4px 12px rgba(0,0,0,.13)}
+.rn-lang::-webkit-scrollbar{display:none}
+.rn-lpill{position:absolute;top:4px;left:4px;z-index:1;border-radius:999px;
+height:calc(100% - 8px);width:0;pointer-events:none;
+transition:transform .44s cubic-bezier(.7,0,.2,1),width .44s cubic-bezier(.7,0,.2,1);
+background:linear-gradient(225deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 2px 1px 0 -1px rgba(255,255,255,.3),
+inset -1.5px -1px 0 -1px rgba(255,255,255,.26),inset -1px 2px 3px -1px rgba(0,0,0,.4),
+0 3px 6px rgba(0,0,0,.16),0 2px 6px -2px rgba(0,0,0,.4)}
+/* D1 extended — padX comes from the README (tabWidths(…,{padX:14})) but the WIDTH
+   is measured, not computed: the formula weights every codepoint > 0x2000 at 1.9
+   units, a guess aimed at emoji that is wrong for 'ไทย'. Natural width + a measured
+   pill cannot drift from the label at whatever face the reader's machine resolved. */
+.rn-lopt{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;
+justify-content:center;gap:7px;padding:7px 14px;font-family:var(--mono);font-size:10px;
+font-weight:800;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;
+border:none;border-radius:999px;background:transparent;cursor:pointer;color:var(--text-dim);
+transition:color .3s ease,transform .34s cubic-bezier(.34,1.6,.5,1)}
+.rn-lopt[aria-pressed="true"]{color:var(--text-strong)}
+.rn-lopt:active{transform:scale(.94)}
+/* §Hover — "Neither segmented control has a hover state" (re-export). The feedback
+   is the .3s label-colour transition plus the scale(.94) press spring. */
+.rn-lopt:focus-visible,.rn-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* title block */
+.rn-title{padding-top:52px}
+/* §3 ticker row — UNBOXED since the 2026-08-30 re-export (D17): no chip fill,
+   border, padding or radius, and the logo slot is a 17x17 CIRCLE that clips its
+   contents. The row gap grew to `8px 18px` to carry the separation the removed
+   chip border used to provide. --accent-wash / --accent-line keep their names
+   (D14's rule) even though nothing paints with them now. */
+.rn-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:22px}
+.rn-chip{display:inline-flex;align-items:center;font-family:var(--mono);font-size:12px;
+font-weight:600;letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+.rn-chip i{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;
+border-radius:50%;overflow:hidden;background-color:var(--surface-raised);
+background-image:repeating-linear-gradient(135deg,rgba(96,165,250,.16) 0 1px,transparent 1px 5px);
+border:1px solid rgba(96,165,250,.3);margin-right:7px;vertical-align:-3px;
+font-size:9px;font-weight:700;font-style:normal;letter-spacing:0;color:#93c5fd}
+/* A real mark fills the circle: the striped placeholder ground is dropped. The logo itself is
+   an INLINE `background:#fff url(...) center/cover` on the <i> (D21), which also paints on
+   pages whose <style> predates this rule. */
+.rn-chip i.has-logo{background-image:none;background-color:#fff}
+.rn-deck{font-family:var(--body);font-size:12px;color:var(--text-dimmer);padding:4px 2px}
+h1{font-size:clamp(30px,6.4vw,46px);line-height:1.16;font-weight:700;color:var(--text-strong);
+letter-spacing:-.01em;text-wrap:pretty;margin:0}
+.rn-byline{margin:28px 0 0;padding:14px 0;border-top:1px solid var(--border);
+border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px;
+letter-spacing:.06em;color:var(--text-dimmer)}
+.rn-byline b{color:var(--text-body);font-weight:600}
+.rn-sep{color:var(--separator);margin:0 8px}
+.rn-notice{border:1px dashed var(--border-dashed);border-radius:6px;padding:12px 16px;
+font-family:var(--body);font-size:12px;line-height:1.6;color:var(--text-dimmer);margin:28px auto 0}
+
+/* tab bar — styles re-derived from design/liquid-segmented.js, which the 2026-08-30
+   re-export made the SoT for the whole segmented-control family (segShell/segPill/
+   segTab/SEG_SHEEN/dragScroll/scrollToIndex). design/Tabbar.js is now a thin wrapper
+   that adds only stickyWrap(). Both bars on this page derive from the same block. */
+.rn-tabanchor{height:0}
+/* `auto` on the inline axis, not 0 — a class beats the `body>*` centring rule, so a
+   `margin:32px 0 8px` shorthand here silently left-aligns the whole tab bar. */
+/* 🔒 `top` carries the notch. On a phone with a display cutout, a bare `top:10px`
+   pins the capsule 10px from the VIEWPORT top — which is underneath the status bar /
+   notch, so the bar reads as sitting on top of the cutout. env(safe-area-inset-top)
+   is 0 everywhere else, so this costs nothing on a flat screen. (Measured 2026-08-31:
+   the template had no `safe-area-inset-top` anywhere at all.) */
+.rn-tabwrap{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:30;
+display:flex;justify-content:center;
+width:100%;margin:32px auto 8px;pointer-events:none}
+/* Below 1200px the hub swaps its left rail for a fixed 42px hamburger at
+   top:14/right:12, z-index 9300. TWO of our elements live in that exact corner and
+   both were measured unreachable before this rule:
+     · the tab capsule, pinned at top:10 — ran to x=372 at 390px vs the button's
+       x=336-378, so its rightmost tab could not be tapped
+     · the language toggle, at top:26 x=331-372 — fully covered at BOTH 820 and 390
+       (elementFromPoint returned the hamburger, not the button)
+   One reserve for both: 42 + 12 + 8 of breathing room, plus the notch inset. */
+@media (max-width:1199px){
+:root{--hub-fab-clear:calc(62px + env(safe-area-inset-right))}
+/* 🔒 D20 — the capsule pins at the TOP, and the hamburger moves down to meet it.
+   D19(a) put the bar BELOW the button (top:66) because a full-width bar cannot be
+   squeezed beside a 42px corner button. That reasoning was sound but it optimised the
+   wrong element: the user's directive of 2026-08-31 is that the tab bar is the topmost
+   chrome and the hamburger yields to it. So the base `top:calc(10px + notch)` now
+   stands at EVERY width, and #il-mb-btn drops to clear the capsule — owned by the
+   hub's shared bottom-bar script, scoped with :has(.rn-tabwrap) so a dashboard with no
+   tab bar keeps its button in the corner. The two halves must move together; changing
+   this rule without the hub one puts the button back on top of the bar.
+   🔒 That script's FILENAME is deliberately not written here: the widget injector's
+   idempotency guard is a bare `in html` substring test, so merely naming the file in
+   emitted CSS makes an article look already-injected and it silently ships with NO
+   shared nav at all. Measured, by causing it, 2026-08-31. */
+/* `.rn-head` keeps the asymmetric reserve: it is `space-between`, so only its
+   right-hand item (the language toggle) sits under that corner button. */
+.rn-head{padding-right:var(--hub-fab-clear)}
+}
+.rn-tabs{position:relative;display:flex;flex-direction:row;gap:4px;padding:5px;
+width:fit-content;max-width:100%;flex:0 1 auto;pointer-events:auto;
+overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
+-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+cursor:grab;touch-action:pan-x;user-select:none;-webkit-user-select:none;
+border:none;border-radius:999px;
+/* §6 OPAQUE BED — pinned bar only (2026-08-30 re-export; D17). This bar floats
+   over running text, so a third background layer sits BENEATH the two glass
+   gradients and the blur is stronger. Without it the tab labels read on top of
+   paragraph text. The language toggle deliberately does NOT get this. */
+background:linear-gradient(225deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 48%,rgba(255,255,255,.007)),
+linear-gradient(0deg,rgba(210,214,220,.13),rgba(210,214,220,.13)),
+linear-gradient(0deg,rgba(13,19,33,.93),rgba(13,19,33,.93));
+backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+box-shadow:inset 0 0 0 .5px rgba(255,255,255,.135),inset 0 0 0 1px rgba(255,255,255,.095),
+inset 0 0 0 1.5px rgba(255,255,255,.06),inset -1.3px 2px 0 -1.1px rgba(255,255,255,.5),
+inset 1.5px -1.5px 0 -1.1px rgba(255,255,255,.32),inset -0.3px -1px 3px 0 rgba(0,0,0,.18),
+inset 0 2.5px 3px -2px rgba(0,0,0,.3),0 1px 4px rgba(0,0,0,.17),0 4px 12px rgba(0,0,0,.13)}
+.rn-tabs::-webkit-scrollbar{display:none}
+.rn-tabs.is-drag{cursor:grabbing}
+.rn-sheen{position:absolute;inset:-58% -30% auto -6%;height:80%;pointer-events:none;
+background:radial-gradient(66% 100% at 100% 0%,rgba(255,255,255,.09),transparent 70%)}
+.rn-pill{position:absolute;top:5px;left:5px;z-index:1;border-radius:999px;
+height:calc(100% - 10px);width:0;pointer-events:none;
+transition:transform .44s cubic-bezier(.7,0,.2,1),width .44s cubic-bezier(.7,0,.2,1);
+background:linear-gradient(225deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 2px 1px 0 -1px rgba(255,255,255,.3),
+inset -1.5px -1px 0 -1px rgba(255,255,255,.26),inset -1px 2px 3px -1px rgba(0,0,0,.4),
+0 3px 6px rgba(0,0,0,.16),0 2px 6px -2px rgba(0,0,0,.4)}
+/* D2 — body face, no uppercase: these labels are Thai. */
+/* D15 — `display:block;text-align:center`, NOT flex-centred. The button holds one
+   bare text node, and `text-overflow:ellipsis` applies to BLOCK containers only: on
+   a flex container it is inert, so a label over max-width was clipped symmetrically
+   — losing the section number off the front AND the key term off the back, with no
+   ellipsis to signal it. One nowrap line centres identically either way. */
+.rn-tab{position:relative;z-index:2;flex:0 0 auto;scroll-snap-align:center;
+display:block;text-align:center;padding:8px 18px;
+max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font-family:var(--body);font-size:11.5px;font-weight:700;letter-spacing:.04em;
+border:none;border-radius:999px;background:transparent;cursor:pointer;color:var(--text-dim);
+transition:color .3s ease,transform .34s cubic-bezier(.34,1.6,.5,1)}
+.rn-tab[aria-selected="true"]{color:var(--text-strong)}
+.rn-tab:active{transform:scale(.94)}
+
+/* sections */
+.rn-sec{display:none;scroll-margin-top:24px}
+.rn-sec.is-on{display:block}
+/* §5 body section — the design's two-column grid, restored once an article supplies
+   stats. Column 1 is 1000 − 168 − 36 = 796px, i.e. the SAME measure a rail-less
+   article gets from .rn-sec's 796px cap, so line length does not change between
+   articles that have stats and articles that do not. */
+.rn-sec.has-rail{max-width:1000px}
+.rn-sec.has-rail.is-on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,168px);
+column-gap:36px;align-items:start}
+.rn-rail{position:sticky;top:32px;display:flex;flex-direction:column;gap:18px;
+padding-top:74px}
+.rn-stat-v{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--text-strong);
+font-variant-numeric:tabular-nums;line-height:1.25}
+.rn-stat-c{font-size:12.5px;line-height:1.5;color:var(--text-dimmer);margin-top:3px}
+
+/* §4 Key points — sits directly under the H2 */
+.rn-keypoints{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:22px 0 0}
+.rn-keypoints .rn-label{font-size:10px}
+/* §4 Section summary — the one block with an accent edge */
+.rn-summary{background:var(--surface-alt);border:1px solid var(--border);
+border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:20px 22px;
+margin:38px 0 0}
+.rn-summary .rn-label{font-size:10px}
+.rn-sum-lead{font-size:16.5px;line-height:1.8;font-weight:700;color:var(--text-strong);
+margin:0}
+.rn-sum-list{gap:7px;margin:12px 0 0}
+.rn-sum-list>li{font-size:15px;color:var(--text-muted)}
+/* §4 Further reading — dimmer than everything around it, label included */
+.rn-further{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:28px 0 0;font-size:15.5px;line-height:1.7;color:var(--text-muted)}
+.rn-further .rn-label{font-size:10.5px;color:var(--text-dimmer)}
+.rn-kp-list{margin:0}
+/* D14 — H2 is ACCENT, not text-strong, since the 2026-08-30 re-export ("accent:
+   H2 headings, section numbers, …"). Heading and its number now share one colour. */
+h2{display:flex;align-items:baseline;gap:14px;margin:56px 0 0;font-size:29px;
+line-height:1.38;font-weight:700;color:var(--accent);letter-spacing:-.005em;
+text-wrap:pretty}
+.rn-num{font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.08em;
+color:var(--accent);flex:none}
+h3{font-size:20px;line-height:1.45;font-weight:700;color:var(--text-strong);margin:34px 0 0}
+h4{font-size:17px;font-weight:700;color:var(--text-body);margin:26px 0 0}
+p{margin:20px 0 0;color:var(--text-body);text-wrap:pretty}
+/* D14 — run-in lead-ins are --text (#e5e7eb), the token table's own role for them.
+   Brighter than the --text-body prose around it, so the run-in still reads as one. */
+strong{color:var(--text);font-weight:700}
+em{color:var(--warn);font-style:normal;font-weight:700}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(96,165,250,.35)}
+a:hover{color:var(--accent-hover);border-bottom-color:var(--accent-hover)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-raised);
+border:1px solid var(--border);border-radius:3px;padding:1px 6px;color:var(--code)}
+hr{border:none;border-top:1px solid var(--border);margin:38px 0}
+
+/* lists — the design's "Key points" vocabulary (em-dash rows, no bullets) */
+ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:8px}
+ul>li{position:relative;padding-left:24px;font-size:15.5px;line-height:1.85;color:var(--text-body)}
+ul>li::before{content:"—";position:absolute;left:0;color:var(--marker)}
+ol{list-style:none;counter-reset:rn;padding:0;margin:22px 0 0;
+display:flex;flex-direction:column;gap:10px}
+ol>li{counter-increment:rn;position:relative;padding-left:30px;font-size:16px;
+line-height:1.85;color:var(--text-body)}
+ol>li::before{content:counter(rn,decimal-leading-zero);position:absolute;left:0;top:3px;
+font-family:var(--mono);font-size:12px;color:var(--accent)}
+li>ul,li>ol{margin:8px 0 0}
+
+/* D7 — a body blockquote takes the "Further reading" aside skin, NOT the Section-summary
+   skin it used before the real summary block existed. Two different things must not look
+   identical: the accent edge now means "this is the section's summary", and a pull quote
+   or an author's note is not that. */
+blockquote{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:28px 0 0;font-size:16.5px;line-height:1.8;
+color:var(--text-list)}
+
+/* D8 — table chrome per §11; numeric cell colouring is authored data we don't have */
+table{border-collapse:collapse;width:100%;background:var(--surface);font-size:15px;
+margin:0;color:var(--text-list)}
+.rn-sec>table,.rn-takeaways>table{margin:32px 0 0;border:1px solid var(--border);
+border-radius:8px;overflow:hidden;display:table}
+/* A table wider than a phone column scrolls sideways inside itself instead of widening
+   the page. Body tables are children of .rn-col (not .rn-sec). Kept identical to
+   scripts/fix_article_table_scroll.py SCROLL_RULE, which applies it to existing pages. */
+@media (max-width:700px){.rn-col>table,.rn-takeaways>table{display:block;max-width:100%;overflow-x:auto}}
+th{padding:12px 16px;background:var(--surface-raised);border-bottom:1px solid var(--border);
+font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;
+text-transform:uppercase;color:var(--text-dim);text-align:left}
+td{padding:12px 16px;border-bottom:1px solid var(--border-soft);color:var(--text-list);
+vertical-align:top}
+tr:last-child td{border-bottom:none}
+/* §11 numeric cells. Only cells that ARE numbers get this — a prose cell keeps the body
+   face and its left alignment (see _style_table_cells for why alignment is per-cell). */
+td.rn-numcell{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;
+white-space:nowrap;color:var(--text-strong)}
+td.rn-numcell.rn-pos{color:var(--pos)}
+td.rn-numcell.rn-neg{color:var(--neg)}
+td.rn-flat{color:var(--text-dimmer)}
+
+/* figures */
+.figure{margin:34px 0 0}
+.figure img{display:block;width:100%;height:auto;border:1px solid var(--border);
+border-radius:8px;background:var(--surface)}
+.figure-caption{font-family:var(--body);font-size:12.5px;line-height:1.6;
+color:var(--text-dimmer);margin-top:12px}
+
+/* takeaways · references · footer */
+.rn-label{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.12em;
+text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+/* §4 Abstract — the one block above the tab bar, so it is a reader's only orientation
+   before choosing a section. Its label is AMBER, not the accent blue every other label
+   uses; that is the design's own distinction (§4) and worth keeping. */
+/* margin uses AUTO on the inline axis — `40px 0 0` was Trap 4 again (class beats
+   body>*'s element selector, so `0` killed the auto-centring and this card hugged
+   the left padding edge on any viewport with centring slack; invisible at 1440
+   where there is none). Same fix on .rn-foot and .rn-notice. (D16) */
+.rn-abstract{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:26px 28px;margin:40px auto 0;font-size:17px;line-height:1.8;color:var(--text-body)}
+.rn-abstract .rn-label{color:var(--warn);letter-spacing:.16em}
+.rn-takeaways{border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);
+padding:28px 30px;margin:64px 0 0}
+.rn-takeaways ol{margin:0}
+.rn-takeaways ol>li{font-size:16.5px;color:var(--text-list)}
+.rn-refs{margin:64px 0 0;padding-top:28px;border-top:1px solid var(--border)}
+.rn-refs .rn-label{color:var(--text-dimmer)}
+.rn-refs ul>li{font-size:15px;line-height:1.7;color:var(--text-muted)}
+.rn-refs ul>li::before{content:"·";font-family:var(--mono);font-size:12.5px;color:var(--marker)}
+.rn-foot{margin:56px auto 0;padding-top:22px;border-top:1px solid var(--border);
+font-family:var(--body);font-size:11.5px;line-height:1.8;letter-spacing:.02em;
+color:var(--text-faint)}
+
+/* language toggle — both strings ship; CSS picks one */
+[data-lang="th"] .rn-en{display:none}
+[data-lang="en"] .rn-th{display:none}
+
+/* §Responsive — ONE breakpoint, 700px. The grid collapses to `display:block` and the
+   sticky stat rail becomes a static wrapping row BELOW the prose.
+   🔒 700, not 900: the 2026-08-30 re-export moved it and says why — it is
+   `attachSearch`'s `breakpoint` default in liquid-segmented.js, so the bar and the
+   layout change at the same width. The prototype's own stylesheet carries the note
+   "700px = the breakpoint from liquid-segmented.js (SoT); do not diverge locally."
+   Everything in this block moves with it: the README states one breakpoint, so a
+   second one for our own mobile ergonomics would be exactly the local divergence
+   that note forbids. Cost, stated rather than hidden: between 701 and 900px the
+   two-column grid survives on a viewport that can only give the prose column
+   ~470-630px, and h2 stays at 29px. */
+@media (max-width:700px){
+body{padding:env(safe-area-inset-top) 18px 120px}
+.rn-title{padding-top:36px}
+h2{font-size:24px;gap:10px}
+.rn-takeaways{padding:22px 20px}
+.rn-sec.has-rail.is-on{display:block}
+.rn-rail{position:static;flex-direction:row;flex-wrap:wrap;gap:18px 36px;
+margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+}
+/* Tabs hide sections from find-in-page and from print, so print the whole article.
+   (The design states print is out of scope; this keeps a PDF/⌘P honest.) */
+@media print{
+.rn-tabwrap,.rn-lang{display:none}
+.rn-sec{display:block !important}
+}
+@media (prefers-reduced-motion:reduce){
+.rn-pill,.rn-tab{transition:none}
+}
+</style></head><body>
+<header class="rn-head"><div class="rn-brand">
+<span class="rn-wordmark">UBS</span>
+<span class="rn-kicker"><span>Research Note</span></span>
+</div>
+</header>
+<div class="rn-title">
+<div class="rn-chips">
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/NVDA?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$NVDA</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/MU?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$MU</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/INTC?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$INTC</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/AMD?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$AMD</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/QCOM?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$QCOM</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/LRCX?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$LRCX</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/KLAC?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$KLAC</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/UCTT?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$UCTT</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/TXN?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$TXN</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/MCHP?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$MCHP</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/ADI?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$ADI</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/ON?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$ON</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/WDC?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$WDC</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/GFS?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$GFS</span>
+<span class="rn-deck">เราจัดเวทีเสวนา มื้อค่ำ และการพบกลุ่มย่อยกับผู้บริหาร NVDA, MU, INTC, AMD, QCOM, LRCX, KLAC, UCTT, TXN, MCHP, ADI, ON, WDC และ GFS — และพรุ่งนี้ยังมีบริษัท semiconductor อีก 11+ ราย</span>
+</div>
+<h1>🎤 UBS Global TMT Conference — ไฮไลต์วันที่ 2: Semiconductors สหรัฐฯ</h1>
+<div class="rn-byline"><b>UBS</b><span class="rn-sep">·</span>2026-12-02<span class="rn-sep">·</span><span class="rn-th">อ่าน 42 นาที</span><span class="rn-en">42 min read</span></div>
+</div>
+<div class="rn-lede"><p><strong>นักวิเคราะห์ผู้เขียน</strong></p>
+<table><thead><tr><th>นักวิเคราะห์</th><th>ตำแหน่ง</th><th>อีเมล</th><th>โทรศัพท์</th></tr></thead><tbody><tr><td>Timothy Arcuri</td><td>Analyst</td><td>timothy.arcuri@ubs.com</td><td>+1-415-352 5676</td></tr><tr><td>Gianmarco Vella</td><td>Associate Analyst</td><td>gianmarco.vella@ubs.com</td><td>+1-415-352 4555</td></tr><tr><td>Aaryan Wadhwa</td><td>Associate Analyst</td><td>aaryan.wadhwa@ubs.com</td><td>+1-212-821 6481</td></tr><tr><td>Seth Cho</td><td>Associate Analyst</td><td>seth.cho@ubs.com</td><td>—</td></tr></tbody></table></div>
+<div class="rn-abstract"><div class="rn-label"><span class="rn-th">บทสรุป</span><span class="rn-en">Abstract</span></div>🚀 ยังไม่เห็นจุดสูงสุดของ AI capex — NVDA ชี้พันธสัญญา cloud ของ hyperscaler &gt;$2.5TN (เทียบ ~$2T ก่อนหน้า) และปรับเป้าโต FY28/C27 ขึ้นเป็น +75% แม้ export controls เข้มขึ้น ข้อจำกัดหลักคือซัพพลาย ไม่ใช่อุปสงค์</div>
+<div class="rn-tabanchor" aria-hidden="true"></div>
+<div class="rn-tabwrap" data-il-topnav><div class="rn-tabs" role="tablist" aria-label="Sections">
+<div class="rn-sheen" aria-hidden="true"></div>
+<div class="rn-pill" aria-hidden="true"></div>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s1" data-sec="s1" aria-controls="rn-p-s1" aria-selected="true" data-th="สรุปไฮไลต์การประชุม (Conference Highligh…" data-en="สรุปไฮไลต์การประชุม (Conference Highligh…" data-th-full="สรุปไฮไลต์การประชุม (Conference Highligh…" data-en-full="สรุปไฮไลต์การประชุม (Conference Highligh…" title="สรุปไฮไลต์การประชุม (Conference Highligh…">สรุปไฮไลต์การประชุม (Conference Highligh…</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s2" data-sec="s2" aria-controls="rn-p-s2" aria-selected="false" data-th="รายละเอียดรายบริษัท (US Semiconductors" data-en="รายละเอียดรายบริษัท (US Semiconductors" data-th-full="รายละเอียดรายบริษัท (US Semiconductors" data-en-full="รายละเอียดรายบริษัท (US Semiconductors" title="รายละเอียดรายบริษัท (US Semiconductors">รายละเอียดรายบริษัท (US Semiconductors</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s3" data-sec="s3" aria-controls="rn-p-s3" aria-selected="false" data-th="Valuation Method and Risk Statement (วิธ…" data-en="Valuation Method and Risk Statement (วิธ…" data-th-full="Valuation Method and Risk Statement (วิธ…" data-en-full="Valuation Method and Risk Statement (วิธ…" title="Valuation Method and Risk Statement (วิธ…">Valuation Method and Risk Statement (วิธ…</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s4" data-sec="s4" aria-controls="rn-p-s4" aria-selected="false" data-th="Company Disclosures (ข้อมูลเปิดเผยรายบริ…" data-en="Company Disclosures (ข้อมูลเปิดเผยรายบริ…" data-th-full="Company Disclosures (ข้อมูลเปิดเผยรายบริ…" data-en-full="Company Disclosures (ข้อมูลเปิดเผยรายบริ…" title="Company Disclosures (ข้อมูลเปิดเผยรายบริ…">Company Disclosures (ข้อมูลเปิดเผยรายบริ…</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s5" data-sec="s5" aria-controls="rn-p-s5" aria-selected="false" data-th="Key Takeaways" data-en="Key Takeaways" data-th-full="Key Takeaways" data-en-full="Key Takeaways" title="Key Takeaways">Key Takeaways</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-refs" data-sec="refs" aria-controls="rn-p-refs" aria-selected="false" data-th="แหล่งอ้างอิง" data-en="References &amp; sources" data-th-full="แหล่งอ้างอิง" data-en-full="References &amp; sources" title="แหล่งอ้างอิง">แหล่งอ้างอิง</button>
+</div></div>
+<section class="rn-sec is-on has-rail" id="rn-p-s1" role="tabpanel" aria-labelledby="rn-t-s1">
+<div class="rn-col">
+<h2><span class="rn-num">01</span><span>สรุปไฮไลต์การประชุม (Conference Highlights)</span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>NVDA ไม่เห็นหลักฐานว่า AI capex จะถึงจุดสูงสุดใน C2027/28 โดยพันธสัญญา cloud ของ hyperscaler &gt;$2.5TN และมองว่าการเติบโต +75% ใน FY28/C27 ทำได้แม้ export controls เข้มขึ้น</li><li>MU ยังเห็น C2027/28 ตึงกว่า C2026 โดย DRAM bit supply โตระดับต่ำ 20% ต้นๆ และยังตั้งเป้า initial wafer outs ที่ ID1 กลางปี C2027</li><li>INTC ระมัดระวังเรื่อง CQ1 และคาดว่า 2H จะเป็น &gt;55% ของรายได้ C2027 โดย capex ที่ UBS คาดคือ $30-35bn และ FCF ยังติดลบ</li><li>AMD, QCOM, LRCX, KLAC ย้ำอุปสงค์แข็งแกร่งและถูกจำกัดด้วยซัพพลาย ไม่ใช่ความต้องการ โดย KLAC คาด WFE ปี C2027 &gt;$200B</li><li>TXN, MCHP, ADI, ON เห็นวัฏจักร analog/power ฟื้นกว้างและราคาปรับขึ้น ส่วน WDC และ GFS ได้แรงหนุนจากอุปสงค์ AI</li></ul></div>
+<h3>🟩 NVDA</h3>
+<p>ประเด็นสำคัญคือ ผู้บริหารมองว่ายังไม่มีหลักฐานว่า AI capex จะถึงจุดสูงสุดในปี C2027/28 โดยพันธสัญญา cloud ของ hyperscaler ตอนนี้ &gt;$2.5TN และอุปสงค์ยังสูงกว่าซัพพลายที่มีอยู่มาก NVDA มองว่าการเติบโต +75% ในปี FY28/C27 ทำได้ไม่ยาก แม้ export controls จะเข้มขึ้น และแม้จะไม่ได้ย้ำคอมเมนต์เรื่องอุปสงค์แบบไม่มีข้อจำกัดที่โต 100% ซึ่งพูดไว้เมื่อสามเดือนก่อน แต่บริษัทเชื่อว่าท้ายที่สุด export controls จะกระทบน้อย ผู้บริหารยังโต้ข้อกังวลเรื่อง roadmap โดย Vera Rubin เป็นไปตามแผน CPO อยู่ระหว่างทดสอบแล้ว และ Vera Rubin Ultra/Feynman วางแผนไว้ในปี C2027/28 ด้านพลังงาน ปี C2027 ดูจะได้ความมั่นใจเกือบทั้งหมด รวมถึงส่วนใหญ่ของปี C2028 แต่ยังต้องทำงานอีกมากเรื่องความพร้อมของ powered shell ในช่วง C2028 ส่วน neocloud ยังสำคัญ แต่ NVDA เริ่มเลือกมากขึ้นเรื่องแหล่งทุนและ offtake สุดท้าย ต้นทุนชิ้นส่วนที่สูงขึ้นถูกแบ่งกันระหว่าง NVDA กับลูกค้า แต่ผู้บริหารดูสบายใจกับแนวโน้ม GM ระยะใกล้ และยังคงปรับให้เหมาะกับ total cost of ownership/ประสิทธิภาพของลูกค้า มากกว่าจะยึด GM ขั้นต่ำตัวเลขใดตัวเลขหนึ่ง</p>
+<h3>🟦 MU</h3>
+<p>แม้ FQ1 จะจบในอีกไม่กี่วัน ผู้บริหารก็ไม่ได้ให้ข้อมูลทิศทางใหม่ ประเด็นสำคัญคือ ผู้บริหารยังมองว่า C2027/28 ตึงกว่า C2026 และสารระยะใกล้ก็ไม่เปลี่ยน คืออุปสงค์ยังแข็งแกร่ง ซัพพลายยังตึง และราคายังขยับขึ้นต่อเนื่องเข้าสู่ CQ4 แม้ capex จะสูงขึ้นมาก MU ยังคาดว่า bit supply ของ DRAM ทั้งอุตสาหกรรมจะโตระดับต่ำ 20% ต้นๆ ทั้งในปี C2027 และ C2028 ซึ่งสะท้อน HBM trade ratio ที่สูงขึ้น bit gain จากการย้าย node ที่ลดลง และขนาด die ของ LPDDR6 ที่ใหญ่ขึ้น ที่สำคัญคือ MU ยังตั้งเป้า initial wafer outs ที่ ID1 ในกลางปี C2027 แม้การพูดคุยกับนักลงทุนของเราช่วงหลังจะมีบางส่วนบอกว่าอาจล่าช้า ส่วนคอมเมนต์เรื่องการคืนทุนทำให้เราเห็นว่าบริษัทจะซื้อหุ้นคืนอย่างเข้มข้นเมื่อข้อจำกัดเปิดในวันที่ 12/9 โดยผู้บริหารคาดว่าจะเป็นการผสมระหว่างการซื้อคืนแบบเป็นโปรแกรมและแบบฉวยโอกาส แต่ไม่ได้ระบุจังหวะ</p>
+<h3>🟪 INTC</h3>
+<p>คอมเมนต์เรื่อง CQ1 ฟังดูระมัดระวังสำหรับเรา โดยตลาด PC client ยังต้องย่อยสต็อกอีกหนึ่งไตรมาส (เราคิดว่าอาจลดลงอีก 15%+ Q/Q) และ INTC ไม่ยอมรับปากว่า DCAI จะโต ทั้งที่ตลาดเซิร์ฟเวอร์แข็งแกร่งมาก บริษัทไม่ได้ให้รายละเอียดเพิ่มเกี่ยวกับเส้นทางรายได้ปี C2027 นอกจากชี้ว่าจะกระจุกตัวอยู่ใน 2H อย่างมากเพราะปัญหาซัพพลาย ซึ่งสำหรับเราฟังดูเหมือนอาจเป็นปีที่ถ่วงน้ำหนักไปที่ 2H มากที่สุดในรอบหลายปี โดย 2H คิดเป็น &gt;55% ของรายได้ C2027 กฎอัตรากำไรขั้นต้นของ INTC ยังเหมือนเดิมที่ 40-60% แบบ incremental สำหรับ C2027 แม้บริษัทจะชี้ต่อไปว่าธุรกิจ custom จะดึงตัวเลขนี้ลงไปทางปลายล่างของช่วงในระยะยาว จำนวน core ที่สูงขึ้นและ ASP/core ที่สูงขึ้นเล็กน้อยควรขับให้รายได้ server CPU โตนำหน้าจำนวนหน่วยไปมากในปี C2027 แม้ INTC จะไม่ได้บอกว่าจะเทียบเท่าการเติบโตของหน่วยในตลาดเซิร์ฟเวอร์ที่คาดไว้ 30% ได้หรือไม่ ธุรกิจ custom โตมาถึง run rate ~$5B (เทียบกับ ~$200MM ตอนบริษัทผ่านการเปลี่ยนผ่าน CEO) แต่ธุรกิจนี้ยังกดอัตรากำไร (margin dilutive) การชนะ x86 ASIC ของ hyperscaler รายหนึ่งคือหมุดพิสูจน์สำคัญของ C2027 ปี C2027 ยังเป็นปีลงทุนหนัก และจากการตีความคอมเมนต์ของผู้บริหารของเรา เรายังเชื่อว่า capex $30-35bn เป็นความคาดหวังที่ถูกต้อง ส่วน $40bn สูงเกินไป เรายังคาดว่า INTC จะมี free cash flow ติดลบต่อไป แม้ผู้บริหารจะเปิดช่องให้พันธมิตรเชิงกลยุทธ์/ลูกค้าเข้ามาลงทุนในหุ้น ซึ่งอาจเพิ่มเงินสดให้บริษัท</p>
+<h3>🟥 AMD</h3>
+<p>AMD คงน้ำเสียงที่เป็นบวกมาก โดยชี้ว่าการเติบโตของ DC ในปี 2027 ยังถูกจำกัดด้วยซัพพลาย ไม่ใช่อุปสงค์ ผู้บริหารย้ำรายได้บริษัทโต &gt;80% server CPU เพิ่มเป็นสองเท่า และ AI GPU โตเร็วกว่านั้น โดยไม่เห็นอุปสงค์เสื่อมลง ที่สำคัญ ผู้บริหารเชื่อว่า agentic AI กำลังสร้าง ROI ที่จับต้องได้ ขณะที่การนำไปใช้ในวงกว้างของภาคองค์กรยังอยู่ในระยะแรก ซึ่งหนุนอุปสงค์ compute ไปถึงปี 2028+ ดังนั้น server CPU จึงยังเป็นแรงหนุนด้านบวกสำคัญ โดยการนำ agentic ไปใช้เร่งตัวขึ้นนับตั้งแต่ AMD กำหนด TAM ปี 2030 ที่ $220B และผู้บริหารมั่นใจว่า EPYC จะแย่งส่วนแบ่งได้ต่อเนื่อง ส่วนเรื่องจีนและกฎควบคุมการส่งออกใหม่ใน SE Asia ผู้บริหารชี้ว่ารายได้ DC GPU ที่ส่งเข้าจีนไม่มีนัยสำคัญใน 2Q26/3Q26 และคาดว่าจะยังไม่มีนัยสำคัญใน 4Q26 (และต่อเข้าสู่ CY27) ท้ายที่สุด เราเชื่อว่า AMD ไม่เคยส่งของจำนวนมากเข้า data center ใหม่ใน SE Asia เลย เพราะให้ความสำคัญกับการจัดสรรซัพพลายสำหรับ ramp เริ่มแรกให้ hyperscaler สหรัฐฯ</p>
+<h3>🟧 QCOM</h3>
+<p>QCOM นำเสนอได้เป็นบวกมากตามความเห็นเรา โดยผู้บริหารย้ำรายได้ data center $5B ในปี FY27 โดยส่วน &gt;$1B ที่ไปยัง hyperscaler จีนไม่ได้รับผลกระทบ (เราคิดว่าเพราะต่ำกว่าเกณฑ์ประสิทธิภาพ) ที่สำคัญ เป้าหมาย $15B ปี FY29 ส่วนใหญ่มีการ engagement ที่มีอยู่แล้วรองรับ ขณะที่ประสิทธิภาพซิลิคอน HBC (high bandwidth compute) ที่ดีขึ้นและโอกาสด้าน CPU ที่กำลังเกิดขึ้นสร้างศักยภาพเกินฐานลูกค้าปัจจุบัน Agentic AI อาจขับวงจรเนื้อหาในโทรศัพท์มือถืออีกรอบ แม้จะไม่ได้อยู่ในประมาณการปัจจุบัน สุดท้าย การกระจายธุรกิจยังดำเนินต่อในกลุ่ม auto/robotics และ SpaceX ซึ่งอย่างหลังเป็นโอกาสรายได้ปี FY28 เป็นหลัก</p>
+<h3>🟫 LRCX</h3>
+<p>LRCX มองว่าอุปสงค์ปี C2027 ไม่เปลี่ยน และย้ำว่าลูกค้าอยากได้เครื่องมือเร็วขึ้น โดยไม่มีสัญญาณการเลื่อน ผู้บริหารชี้ SAM ขยายราว ~4ppts เทียบเท่าโอกาสเพิ่ม ~$8B ที่เห็นเส้นทางสู่ส่วนแบ่ง &gt;50% และบอกว่า LRCX โตเร็วกว่าคู่แข่งทั้งหมดแบบ Q/Q โดยได้แรงหนุนจากเครื่องมือ F/L ที่ได้รับความนิยมใน DRAM ใน NAND KV cache ที่ใหญ่ขึ้นคือตัวขับอุปสงค์ SLC หลัก โดยหากย้าย ~10% ของ bit ไปเป็น SLC จะเทียบเท่าการเพิ่มผู้เล่น NAND รายใหม่ที่มีส่วนแบ่ง ~20% CSBG เห็นลูกค้าดึงความต้องการ cobot ขณะที่ equipment intelligence ช่วยเร่งการ re-qualification และในบางกรณีอาจลดการสุ่มตรวจ in-line ได้ ปัจจัยหลักของ GM ยังคือ productivity และราคา ผู้บริหารไม่คาดว่า MATCH Act จะเป็นแรงฉุด และการเปลี่ยนการลงทุนหน่วยความจำไปนอกจีนอาจเป็นประโยชน์ต่อ LRCX เมื่อเวลาผ่านไป</p>
+<h3>🟨 KLAC</h3>
+<p>ผู้บริหารคาดว่าจะโตเร็วกว่า WFE ในปี C2027 แม้ HBM จะแรงและ Memory จะเพิ่มเป็น ~40% ของรายได้ (เทียบ ~30% ในปี C2026) ในแนวเดียวกับคู่ SPE อุปสงค์ไม่เปลี่ยน และลูกค้ายังเร่งส่งมอบเครื่องมือเข้ามา KLAC ย้ำ WFE ปี C2027 &gt;$200B และสำหรับเรา ฟังดูเหมือนบริษัทกำลังเตรียมการส่งมอบสูงกว่า WFE ที่ ASML บ่งชี้ราว ~$210B อยู่ ~15-20% GM ปี C2027 ควรทรงตัวที่ ~62.5% แม้มีแรงต้านต้นทุนหน่วยความจำ &gt;100bps แม้ปริมาณที่สูงกว่าคาดอาจเพิ่มแรงกดดัน รายได้ advanced packaging ปี C2026 ควรถึง ~$1.4B (~$1.1B process control, ~$300MM SPTS)</p>
+<h3>🟦 TXN</h3>
+<p>อุปสงค์ยังขยายวงทั้งตลาดปลายทางและภูมิภาค โดย industrial ฟื้น automotive ดีขึ้น และ data center ยังแข็งแกร่ง TXN เชื่อว่าความแข็งแกร่งนี้สะท้อนอุปสงค์จริงมากกว่าการสะสมสต็อก ที่สำคัญ TXN เชื่อว่าตนอยู่ในตำแหน่งที่ดีกว่าที่จะแย่งส่วนแบ่งในวัฏจักรนี้ เพราะมี cleanroom และกำลังการผลิตติดตั้งพร้อมแล้ว ขณะที่ Sherman/Lehi เปิดพื้นที่ให้เติบโตไปถึงปี 2028+ จึงหลีกเลี่ยงข้อจำกัดกำลังผลิตที่เคยจำกัดการมีส่วนร่วมในขาขึ้นรอบก่อน การใช้กำลังการผลิตที่สูงขึ้นขับให้ลงทุนอุปกรณ์เพิ่ม แต่ผู้บริหารมอง capex ที่สูงขึ้นเป็นเรื่องเชิงบวกหากมีอุปสงค์รองรับ และยังมุ่งที่การเติบโต FCF/share ระดับสองหลัก ราคาก็เป็นบวกมากขึ้นเช่นกัน โดยอาจปรับขึ้นอีกในปี 2027 หากอุปสงค์ยังแข็งแกร่ง นอกจากการฟื้นตัวเชิงวัฏจักร ผู้บริหารชี้การเติบโตของเนื้อหาเชิงโครงสร้างในด้าน electrification, AI at the edge และ A&amp;D ขณะที่ data center เป็นโอกาสที่สำคัญขึ้นเรื่อยๆ ใน converters, high voltage, 800V และ GaN power stages ส่วน Embedded ก็กำลังฟื้นเช่นกัน โต &gt;20% Y/Y ใน 3Q โดยผู้บริหารเชื่อว่าท้ายที่สุดจะมีส่วนช่วยการเติบโตของ FCF ได้มากเท่า Analog สุดท้าย ผู้บริหารยังมั่นใจใน cost synergies $450MM จาก Silicon Labs และเริ่มมีกำลังใจมากขึ้นกับ revenue synergies ที่เป็นไปได้ แม้จะไม่ได้ระบุเป็นตัวเลข</p>
+<h3>🟩 MCHP</h3>
+<p>อุปสงค์ยังดีขึ้นต่อเนื่อง โดย BTB เดือน Oct/Nov สูงกว่า 1 อย่างมีนัยสำคัญ กำลังการผลิต OSAT ที่เพิ่มขึ้นหนุนให้ปรับ guidance ไตรมาส Dec ขึ้นเป็นทรงตัว (ค่ากลาง) เทียบกับฤดูกาลปกติที่ลด 3–5% ขณะที่ไตรมาส Mar ก็กำลังเป็นไปในทางบวก ที่สำคัญ ผู้บริหารมองว่าวัฏจักรอยู่ในสภาพดี โดย industrial ยังอยู่ค่อนข้างต้นของการฟื้นตัว หน่วย auto ทรงตัวคร่าวๆ แต่เนื้อหาต่อคันเพิ่มขึ้น และสต็อกของ distributor ยังต่ำกว่าปกติ โดยเริ่มมีการเติมสต็อกบางส่วน ด้านราคา MCHP ปรับขึ้นสำเร็จในเดือนสิงหาคมเพื่อชดเชยต้นทุนวัตถุดิบที่สูงขึ้น แต่ยังเน้นรักษาส่วนแบ่งมากกว่าเพิ่มราคา/GM ให้สูงสุด โดยเฉพาะหลังความผิดพลาดของวัฏจักรก่อนที่ขึ้นราคาจนกระทบความสัมพันธ์กับลูกค้า ซึ่งใช้เวลาหลายปีกว่าจะซ่อมแซม GM ไตรมาสหน้าให้ guidance ที่ ~64.5% (ค่ากลาง) เทียบกับเป้า 65% ส่วนแผนแยกกิจการ 20% ของกลุ่ม Data Center Solutions (DCS) ผู้บริหารชี้ว่าส่วนใหญ่เกิดจากความต่างของ go-to-market ช่องทางขาย ความเร็วของการออกแบบ ข้อกำหนดค่าตอบแทนจูงใจ และขนาดของโอกาสเมื่อเทียบกับธุรกิจหลัก ใน DCS การลงมือทำดูฟื้นตัวหลังพลาด PCIe Gen5 โดย DCS โต 55% Y/Y ในไตรมาสที่แล้ว และชนะ 27 design ของ PCIe Gen6 ทั้งหมดมาจากคู่แข่ง MCHP คาดว่า Gen6 จะเพิ่มอัตรากำไรรวมของ MCHP เมื่อเวลาผ่านไป</p>
+<h3>🟦 ADI</h3>
+<p>อุปสงค์ยังแข็งแกร่งและกว้าง โดย BTB &gt;1 ในทุกตลาดปลายทางยกเว้น consumer ไม่มีการเลื่อน/ยกเลิกที่มีนัยสำคัญนอก consumer และผู้บริหารคาดว่าปี 2027 จะเป็นปีเติบโตแข็งแกร่งอีกปี ที่สำคัญ ADI กำลังเพิ่มการลงทุน cleanroom/backend อย่างมีนัยสำคัญเพื่อรองรับกิจกรรม design-in สูงสุดเป็นประวัติการณ์ รวมถึง design-in โต &gt;100% Y/Y ทั้งใน data center และ A&amp;D แม้เช่นนั้น ADI ยังคาดว่า FCF ปี FY27 จะสูงกว่าปี FY26 ใน Data Center ผู้บริหารตื่นเต้นมากขึ้นกับด้านพลังงาน เพราะการเปลี่ยนไปสู่ vertical power/IVR และ 800V ที่ Empower ให้แพลตฟอร์มแก่ ADI เพื่อแย่งส่วนแบ่งจากจุดเริ่มต้น เพราะในอดีต ADI ไม่แข็งแกร่งใน lateral power ไม่คาดว่ารายได้ IVR จะมีนัยสำคัญจนถึงปี 2028 นอกเหนือจาก AI การฟื้นตัวเชิงวัฏจักรยังอยู่ครบ โดยสต็อกในช่องทางกลับมาอยู่ราว 6-7 สัปดาห์ตามเป้า และไม่มีหลักฐานว่าลูกค้าเติมสต็อกวงกว้าง น่าสนใจว่า ~70% ของธุรกิจยังต่ำกว่าจุดสูงสุดและ consumption ก่อนหน้า จึงยังมีศักยภาพฟื้นตัวเชิงวัฏจักรต่อ การเติบโตของเนื้อหาเชิงโครงสร้างหนุน automotive ที่รายได้โต 12% แม้ SAAR ทรงตัว ขณะที่ A&amp;D ได้ประโยชน์จากงบป้องกันประเทศทั่วโลกที่เพิ่มและตลาดการบินที่ดีขึ้น ด้าน GM ผู้บริหารคาดว่าการลดลงใน 1Q เป็นเรื่องชั่วคราว โดยไม่คาดว่าการหยุดโรงงานจะเกิดซ้ำใน 2Q และอัตรากำไรได้แรงหนุนจากการเติบโตของรายได้และสัดส่วน industrial ที่สูงขึ้น ADI คาดว่ารายได้จะโตเร็วกว่า opex และคาดว่าอัตรากำไรจากการดำเนินงานจะดีขึ้นเมื่อเทียบกับปี 2026</p>
+<h3>🟩 ON</h3>
+<p>อุปสงค์ AI DC ยังแข็งแกร่ง โดย BTB อยู่ในระดับดีและลูกค้ายังผูกพันกับโปรแกรมต่อเนื่อง ซึ่งหนุนการเติบโต &gt;150% ในปี 2026 และมากกว่าสองเท่าอีกครั้งในปี 2027 ON มีทัศนวิสัยของปี 2027 เพราะ design win ของปีนั้นส่วนใหญ่ล็อกแล้ว ที่สำคัญ ผู้บริหารมองมากขึ้นว่าการเติบโตนี้ขับเคลื่อนด้วยการแย่งส่วนแบ่ง โดยใช้ความสามารถด้านพลังงานที่สร้างจากการลงทุนใน automotive หลายปี 800V ควรมีนัยสำคัญมากขึ้นในปลายปี 2027/2028 และ Ferric เพิ่มโอกาส IVR เริ่มปี 2028/29 การใช้กำลังการผลิตที่สูงขึ้นยังเป็นตัวขับ GM ระยะใกล้หลัก โดยคาดว่า utilization จะเพิ่มจาก ~83% ในวันนี้ไปสู่ระดับ 80% ปลายๆ ภายในสิ้นปี 2027 และทุกหนึ่งจุดของ utilization มีค่า ~25bps ของ GM ส่วน mix ที่ดี/ผลิตภัณฑ์ใหม่ และมาตรการ Fab Right ให้ศักยภาพ GM ระยะยาวอีก ~625bps ด้าน opex ON เชื่อว่าควรโตน้อยกว่าครึ่งหนึ่งของอัตราการเติบโตรายได้ในปี 2027 ผลิตภัณฑ์ใหม่: TREO ยังเป็นโอกาสผลิตภัณฑ์ใหม่ระยะใกล้ที่เร็วที่สุด สร้างรายได้แล้วที่ GM ~60-70% โดยตั้งเป้ารายได้ $1B ภายในปี 2030 โอกาสอื่นรวมถึง vertical GaN และ EPP คาดว่าจะตามมาในปี 2027/28 Auto อาจโตราว ~9% ในปี 2027 และหลังจากนั้นโดย SAAR ทรงตัว เพราะเนื้อหาต่อคันเพิ่มต่อเนื่อง — SAAR ที่แข็งแรงขึ้นจะเป็นแรงหนุนเพิ่ม สุดท้าย Synaptics ยังเป็นไปตามแผนที่จะปิดดีลกลางปี 2027 หลังได้รับอนุมัติจากผู้ถือหุ้นและผ่านหมุดหมายด้านกฎระเบียบส่วนใหญ่แล้ว โดยการอนุมัติของจีนเป็นรายการสุดท้ายที่เหลือ</p>
+<h3>🟦 WDC</h3>
+<p>WDC ชี้ว่าอุปสงค์ยังพลิกขึ้นต่อเนื่อง โดยแผนของลูกค้าไม่เปลี่ยนและความสนใจในข้อตกลงเชิงพาณิชย์ที่ครอบคลุมถึง CY31 เพิ่มขึ้น ที่สำคัญ ผู้บริหารชี้ว่า exabytes (EB) ที่ยังไม่มีสัญญาผูกมัดยังขายได้ทันทีที่ราคา spot ซึ่งสูงกว่า LTA ราคาควรแข็งแกร่งขึ้นต่ออีก ~3-4 ไตรมาส และอัตรากำไรควรเพิ่มขึ้นแม้ต้นทุนวัตถุดิบที่สูงขึ้นจะกดการลดต้นทุนในระยะใกล้ แม้ capex จะเกินกรอบ 4-6% ของรายได้เป็นเวลาสองปี แต่การใช้จ่ายส่วนใหญ่รองรับการเปลี่ยนผ่านสู่ HAMR ไม่ใช่การเพิ่ม drive unit</p>
+<h3>🟫 GFS</h3>
+<p>อุปสงค์ที่เกี่ยวกับ AI ยังแข็งแกร่งกว่าความรู้สึกตลาดปัจจุบันอย่างมีนัยสำคัญ โดย SiGe และ SiPho ยังเป็นตัวขับเด่นไปถึง CY27/CY28 ที่สำคัญ การเติบโตนี้เร่งการเปลี่ยนของ GFS ออกจาก mobile ไปสู่ผลิตภัณฑ์ DC ที่อัตรากำไรสูงกว่า ส่วน capex ที่สูงขึ้นถึง CY27 เป้า net capex ~$4B ดูผูกกับอุปสงค์ของลูกค้าอย่างใกล้ชิด โดยคาดว่าเงินจ่ายล่วงหน้าจะรองรับ &gt;1/3 และการสนับสนุนจากรัฐบาลจะชดเชยราว 40–50% ของฐานการลงทุนที่ตัดค่าเสื่อมได้ พร้อมกันนั้น ผู้บริหารย้ำเป้า FCF ~10% สุดท้าย การเติบโตของ ASP ราว ~10%Y/Y ในปี CY27 มาจาก mix เป็นหลัก ซึ่งหนุนการขยายอัตรากำไรที่มีคุณภาพสูงกว่า แทนที่จะพึ่งราคาเชิงวัฏจักร</p>
+<hr>
+<div class="rn-summary"><div class="rn-label"><span>Section summary</span></div><p class="rn-sum-lead">ทุกบริษัทชี้ว่าอุปสงค์เกินซัพพลาย และยังไม่เห็นจุดสูงสุดของวัฏจักร AI</p><ul class="rn-sum-list"><li>หน่วยความจำ semicap และ analog/power ต่างเห็นอุปสงค์ C2027 ไม่เปลี่ยน</li><li>ประเด็นเสี่ยงที่ยังเหลือคือ export controls, ซัพพลายที่ตึง และต้นทุนวัตถุดิบ</li></ul></div>
+
+</div>
+<aside class="rn-rail"><div class="rn-stat"><div class="rn-stat-v">&gt;$2.5TN</div><div class="rn-stat-c">พันธสัญญา cloud ของ hyperscaler ที่ NVDA อ้างถึง</div></div><div class="rn-stat"><div class="rn-stat-v">+75%</div><div class="rn-stat-c">เป้าการเติบโต FY28/C27 ของ NVDA (เดิม +70%)</div></div><div class="rn-stat"><div class="rn-stat-v">&gt;80%</div><div class="rn-stat-c">การเติบโตของรายได้บริษัท AMD ในปี 2027 ที่ย้ำ</div></div></aside>
+</section>
+<section class="rn-sec has-rail" id="rn-p-s2" role="tabpanel" aria-labelledby="rn-t-s2" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">02</span><span>รายละเอียดรายบริษัท (US Semiconductors — UBS Research)</span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>NVDA: Vera Rubin เป็นไปตามแผน CPO กำลังทดสอบ ผู้บริหารเลือกเรื่อง neocloud มากขึ้น และ buyback $150B เป็นลำดับความสำคัญแรกของการคืนทุน</li><li>MU: capex ~$25B ใน F1H27, buyback ~$35B เริ่มใหม่ 9 ธ.ค., HBM3E กินไฟต่ำกว่าคู่แข่ง ~30%</li><li>INTC: Granite Rapids unit โต &gt;60% Y/Y ใน C2027, Coral Rapids เป็นตัวพยุงส่วนแบ่งแต่ ramp C2H28, PBS ~$5B run rate</li><li>ADI/ON/TXN: การเปลี่ยนสู่ vertical power, IVR และ 800V เป็นโอกาสแย่งส่วนแบ่งในพลังงาน data center ปี 2028/29</li><li>GFS: SiGe 200mm ขายหมด, SiPho ขายหมดปี 2027-2028, net capex ~$4B ใน CY27 โดยเงินล่วงหน้าจากลูกค้ารองรับ &gt;1/3</li></ul></div>
+<h3>🟩 NVIDIA (NVDA) — Colette Kress, EVP &amp; CFO</h3>
+<p><strong>Business Continuity (ความต่อเนื่องของธุรกิจ).</strong> ผู้บริหารเน้นว่าธุรกิจ แผนการเติบโต และ product roadmap ยังคงอยู่ครบหลังความปั่นป่วนด้านผู้นำล่าสุด โดยทีมผู้นำโดยรวมยังคงลงมือทำงานต่อ Kress ยังบอกเป็นนัยว่านักลงทุนอาจได้เห็นทีมผู้บริหารระดับสูงของ NVIDIA มากขึ้นในอนาคต</p>
+<p><strong>AI Capex.</strong> ผู้บริหารไม่เห็นหลักฐานว่าการใช้จ่ายด้านโครงสร้างพื้นฐาน AI จะถึงจุดสูงสุดในปี C2027/28 โดยชี้ว่าข้อตกลง cloud ของ hyperscaler &gt;$2.5T เทียบกับ ~$2T ก่อนหน้า และการเปลี่ยนผ่านหลายทศวรรษสู่ accelerated computing และ AI แผนของลูกค้ายังคงอยู่ครบ รวมถึงการวางแผนหลายปีสำหรับ data center ระดับ GW และระบบ Vera Rubin, Rubin Ultra และ Feynman ในอนาคต</p>
+<p><strong>Demand / Supply (อุปสงค์/ซัพพลาย).</strong> NVIDIA ปรับเป้าการเติบโต FY28/CY27 ขึ้นจาก +70% เป็น +75% แม้จะมี export controls ใหม่ ผู้บริหารเห็นความเสี่ยงด้านอุปสงค์ต่อเป้า +75% น้อย โดยซัพพลายส่วนเพิ่มที่หาได้ยังเป็นข้อจำกัดหลัก</p>
+<p><strong>Roadmap / Competition (roadmap / การแข่งขัน).</strong> ผู้บริหารโต้ข้อกังวลเรื่อง roadmap ที่ล่าช้าหรือตำแหน่งการแข่งขันที่อ่อนลง โดยเน้นแนวทางระบบครบวงจร (full system) ของ NVIDIA เทียบกับ custom ASIC แบบแยกตัว Vera Rubin เป็นไปตามแผน CPO อยู่ระหว่างทดสอบ ตามด้วย Rubin Ultra ในปี 2028 และ Feynman ในปี 2029 โดยผู้บริหารยังมั่นใจในตำแหน่งตลาดของ NVIDIA หมายเหตุ: นี่คือสิ่งที่พูดใน fireside แต่เราได้ตรวจสอบเพิ่มเติมแล้วว่าไม่มีการเปลี่ยนแปลงจังหวะการเปิดตัว — กล่าวคือ Rubin Ultra ในปี C2027 และ Feynman ในปี C2028</p>
+<p><strong>Power (พลังงาน).</strong> ผู้บริหารเห็นความพร้อมของ powered shell เพียงพอรองรับแผนปี 2027 และบางส่วนของปี 2028 แม้ยังต้องทำงานเพิ่มเพื่อให้ได้กำลังการผลิตเพิ่มในปี 2028 เพราะข้อจำกัดด้านโครงข่ายไฟฟ้าและการพัฒนาโครงการ ยุโรปและตลาดต่างประเทศอื่นอาจเป็นทำเลเพิ่มเติมสำหรับการขยาย data center</p>
+<p><strong>Neoclouds.</strong> Neocloud ยังสำคัญสำหรับโครงสร้างพื้นฐาน AI ภาคเอกชนและ sovereign และเสริมกำลังการผลิตของ hyperscaler ได้ แต่ NVIDIA เลือกมากขึ้นเพราะต้นทุนเงินทุนที่สูงขึ้นและข้อกำหนด export control ผู้บริหารเพิ่มการตรวจสอบเรื่องการจัดหาเงินทุน ความพร้อมของ data center และทัศนวิสัยลูกค้า/offtake พร้อมทั้งระบุว่า neocloud ยังเล็กเมื่อเทียบกับ hyperscaler</p>
+<p><strong>Pricing / Margins (ราคา/อัตรากำไร).</strong> NVIDIA รับภาระเงินเฟ้อของซัพพลายเออร์ไว้บางส่วนและส่งผ่านบางส่วนให้ลูกค้า โดยผู้บริหารสบายใจกับอัตรากำไรที่วางแผนไว้สำหรับ 4Q และปีหน้า บริษัทยังปรับให้เหมาะกับ total cost of ownership และประสิทธิภาพของลูกค้า แทนที่จะบริหารตาม GM ขั้นต่ำตัวใดตัวหนึ่ง</p>
+<p><strong>Compute Efficiency (ประสิทธิภาพ compute).</strong> ผู้บริหารไม่เชื่อว่าประสิทธิภาพ compute ที่ดีขึ้นจะลดโอกาสด้านอุปสงค์ระยะยาว เพราะแต่ละเจเนอเรชันลดต้นทุนต่อ token และเพิ่มประสิทธิภาพต่อวัตต์ ผลประโยชน์ด้านประสิทธิภาพเหล่านี้กลับทำให้ลูกค้าทำงานได้มากขึ้นภายใต้กรอบพลังงานของ data center ที่กำหนด</p>
+<p><strong>Open Models.</strong> ผู้บริหารเห็นว่าโมเดลพื้นฐานแบบเปิดและแบบ proprietary อยู่ร่วมกันได้ โดย ~80% ขององค์กรสหรัฐฯ ใช้โมเดลแบบเปิด NVIDIA สนับสนุนทั้งสองแนวทาง และมองว่าโมเดลแบบเปิดมีคุณค่าเป็นพิเศษเมื่อองค์กรนำข้อมูล proprietary มาใส่ในโมเดลที่ปรับแต่งเอง</p>
+<p><strong>Capital Returns (การคืนทุน).</strong> การซื้อหุ้นคืนยังเป็นลำดับความสำคัญสูงสุดในการคืนทุนของ NVIDIA โดยมีวงเงินอนุมัติซื้อคืน $150B รองรับ</p>
+<p><strong>Regulatory (กฎระเบียบ).</strong> การส่งมอบบางส่วนตอนนี้ต้องมีการรับรอง data center ภายใต้ export controls ที่ขยายขอบเขต ซึ่งอาจทำให้การส่งมอบล่าช้าจนกว่าจะได้รับการรับรอง NVIDIA ปฏิเสธที่จะให้ความเห็นเรื่องขอบเขตของการสอบสวนโดย SEC แต่บอกว่ากำลังให้ความร่วมมือ และระบุว่า 10-Q ยังเป็นไปตามแผนที่จะยื่นทันเวลาตามกำหนดของหน่วยงานกำกับ</p>
+<h3>🟦 Micron Technology (MU) — Sanjay Mehrotra, Chairman &amp; CEO; Mark Murphy, EVP &amp; CFO</h3>
+<p><strong>Demand/Pricing (อุปสงค์/ราคา).</strong> อุปสงค์ยังแข็งแกร่ง ซัพพลายตึง และราคายังขยับขึ้นเข้าสู่ C4Q ผู้บริหารชี้ว่าการพูดคุยกับลูกค้าเน้นเรื่องประสิทธิภาพ พลังงาน และการรับประกันซัพพลายมากขึ้น</p>
+<p><strong>SCAs.</strong> ตลอดไตรมาส MU ลงนาม SCA เพิ่มเติมนอกเหนือจากที่เปิดเผยก่อนหน้านี้ตอนประกาศผล โดยบางฉบับขยายไปถึง C2031 และหลังจากนั้น</p>
+<p><strong>DRAM Supply/ID1.</strong> บริษัทย้ำ bit supply growth ของ DRAM ทั้งอุตสาหกรรมที่ระดับต่ำ 20% ต้นๆ ทั้งในปี C2027 และ C2028 ซึ่งสะท้อน HBM trade ratio ที่เพิ่มขึ้น bit output ที่เพิ่มจากการย้าย node น้อยลง และ die ของ LPDDR6 ที่ใหญ่ขึ้น ซึ่งทุกปัจจัยลด bit output ส่วนเรื่อง ID1 ในการพูดคุยกับผู้บริหาร MU ยึดเป้า initial wafers out กลางปี C2027 แม้การพูดคุยกับนักลงทุนก่อนหน้านี้ของเราจะมีบางส่วนบอกว่าอาจล่าช้า Tongluo (brownfield) คาดว่าจะเริ่มทำงานกลางปี C2027 เช่นกัน ตามด้วยญี่ปุ่น (ไซต์ Hiroshima) และ ID2 (greenfield) ในปี C2028 ทั้งหมดจะ ramp ทีละน้อย</p>
+<p><strong>Capex.</strong> ~$25B ใน F1H27 โดย 2H สูงกว่า สำหรับเรา ดูเหมือนผู้บริหารไม่ได้โต้แย้งตัวเลข FY27 ระดับกลาง $50Bs (mid-$50Bs) ใน estimates ของตลาดมากนัก แต่โปรดทราบว่านี่ไม่ใช่ guidance ของ MU งานก่อสร้างเพิ่มจาก ~1/3 ของ capex FY26 เป็น ~50% ใน FY27 โดย SCA ช่วยให้ MU กำหนดจังหวะติดตั้งเครื่องมือให้สอดคล้องกับปริมาณที่มีสัญญารองรับ</p>
+<p><strong>HBM/Customization.</strong> ในการพูดคุยของเรา ผู้บริหารกล่าวว่า HBM4E แบบ custom ดึง codevelopment เข้ามาเร็วขึ้น ขณะที่ vertical HBM อาจเกิดขึ้นในปี C2028/29 บริษัทยังอ้างว่า HBM3E กินไฟต่ำกว่าคู่แข่ง ~30% พร้อมศักยภาพของอัตรากำไรที่เพิ่มจาก customization แม้จะไม่ได้สนับสนุนโมเดลอัตรากำไรคงที่แบบ ASIC อย่างจริงจัง</p>
+<p><strong>FCF / Repo (FCF / ซื้อหุ้นคืน).</strong> ย้ำความคาดหวังว่า FCF ต่อไตรมาสจะสูงขึ้นมากและถึงเป้าเงินสดภายในสิ้น FQ1:27 การซื้อหุ้นคืนควรกลับมาในวันที่ 9 ธ.ค. ภายใต้วงเงิน ~$35B โดยผสมระหว่างแบบเป็นโปรแกรมและแบบฉวยโอกาส แต่ไม่ได้ระบุจังหวะ</p>
+<h3>🟪 Intel (INTC) — David Zinsner, EVP &amp; CFO; John Pitzer, CVP, Global Treasury &amp; Investor Relations</h3>
+<p><strong>NT Outlook (แนวโน้มระยะใกล้).</strong> INTC ระมัดระวังเรื่อง CQ1 ทั้ง DCAI (ที่บริษัทไม่ยอมรับปากแม้แต่ว่าจะทรงตัว) และ Client ที่ CQ1 ควรเป็นอีกไตรมาสของการเผาสต็อกจำนวนมากเทียบกับ consumption ที่โดยปกติลดลงระดับ high single digit Q/Q (ซึ่งสำหรับเราหมายความว่า PC client อาจลดลงอีก 15%+ Q/Q)</p>
+<p><strong>Substrates Update (อัปเดต substrate).</strong> เรื่อง substrate ปัจจัยจำกัดส่วนใหญ่คือกำลังการผลิตจากพันธมิตรไม่พอ เพราะพวกเขาลังเลที่จะเพิ่มกำลังการผลิต แต่ INTC เริ่มเสนอแรงจูงใจบางส่วน กระนั้น อุปสงค์ของ EMIB และ EMIB-T แข็งแกร่งมากทั้งภายในและภายนอก</p>
+<p><strong>Capex.</strong> เมื่อถูกถามเรื่อง capex ปี 2027 และว่า ~$8B ใน C4Q26 สามารถคูณเป็นรายปีได้หรือไม่ บริษัทไม่ยอมรับปาก แม้เราจะรู้สึกว่าน่าจะอยู่ในช่วง $30-35B เอนไปทาง WFE มากขึ้น และ ~20-30% ของตัวเลขจะเป็นการรองรับลูกค้าภายนอก</p>
+<p><strong>Product vs. Foundry.</strong> เรื่องการแยก foundry ออกจากธุรกิจผลิตภัณฑ์ เรารู้สึกว่า INTC อาจไม่ได้รีบเท่าไรนัก เพราะ 1) ไม่ได้เป็นเงื่อนไขล่วงหน้าสำหรับการ engage กับลูกค้ามากอย่างที่คิด และ 2) จะหาเงินทุนสำหรับ capex ได้ง่ายกว่าในรูปแบบที่รวมกัน</p>
+<p><strong>C1H27 Outlook (แนวโน้ม C1H27).</strong> INTC ชี้ว่าเข้าสู่ปีหน้าโดยแทบไม่มีสินค้าสำเร็จรูปคงคลัง เรายังรู้สึกว่าเหตุการณ์ที่โรงงานในอิสราเอลอาจเป็นแรงฉุดรายได้ ~$300MM ใน CQ4 โดยมีผลใกล้เคียงกันใน CQ1 และฟื้นเต็มที่จากผลกระทบนั้นในช่วง CQ2</p>
+<p><strong>Server CPU.</strong> INTC ชี้ว่า Granite Rapids เป็นผู้สร้างรายได้ Xeon ใหญ่ที่สุดใน CQ3 และคาดว่าการส่งมอบ Granite Rapids จะโตเกิน 60% Y/Y และกำลังการผลิต GR จะเพิ่มขึ้นมากกว่าสองเท่าในปี C2027 แม้กระทั่งนั้นก็อาจไม่พอตอบสนองอุปสงค์โดยรวม ผู้บริหารย้ำการเติบโตของ TAM ราว ~30% Y/Y ในแง่หน่วยในปี C2027 แต่ยอมรับว่าส่วนแบ่ง server CPU ของ INTC ยังอาจถูกกดดัน ซึ่งเกิดจากซัพพลายที่ตึงจนถึง C1H27 เป็นหลัก นอกจากนี้ INTC ตั้งเป้าให้ Coral Rapids เป็นตัวเร่งในการทำให้ส่วนแบ่ง server CPU คงที่ แต่จะยังไม่ ramp จนถึง C2H28 ทำให้ส่วนแบ่งน่าจะนิ่งเร็วที่สุดในปี 2029</p>
+<p><strong>External Server Design (การออกแบบเซิร์ฟเวอร์ภายนอก).</strong> เราทราบว่ากลยุทธ์ &quot;tick-tock&quot; ของ CEO INTC ตอนนี้ใช้ทีมออกแบบภายใน/ภายนอกที่แข่งกันสำหรับ roadmap server CPU ของบริษัท อย่างไรก็ตาม INTC ยังพิจารณาเรื่องที่ตั้งการผลิต โดยมีทางเลือกที่จะซื้อทีมออกแบบภายนอก</p>
+<p><strong>Intel 3.</strong> บน Intel 3 บริษัทย้ำว่าใช้กับ CPU tile ของ Granite, I/O tile ของ Nova Lake และ base die ของ Clearwater Forest/Diamond Rapids — โดยอย่างหลังกินพื้นที่ซิลิคอนมากกว่า CPU tile ดังนั้นผู้บริหารจึงเห็นว่านี่เป็นแรงจูงใจใหญ่ที่จะให้ความสำคัญกับ Granite ในปี C2027</p>
+<p><strong>Nova Lake and Crescent Island.</strong> INTC คาดว่า ramp ของ Nova Lake จะขับทั้ง ASP และส่วนแบ่งตลาดให้ดีขึ้นเมื่อ C2027 ดำเนินไป โดยเฉพาะใน 2H ส่วน Crescent Island บริษัทชี้ว่าแพลตฟอร์มดีกว่าที่ CEO คาดไว้ตอนแรกอย่างมีนัยสำคัญ โดยมีลูกค้าดึงความต้องการแรง มีการใช้งานทั้ง data center inference ที่ปรับเรื่องพลังงาน และ agentic AI ฝั่งไคลเอนต์</p>
+<p><strong>Purpose Built Silicon (PBS).</strong> สำหรับ INTC PBS ขยายจาก run rate รายได้ ~$200MM ตอน LBT เข้าร่วมเป็น ~$5B ในวันนี้ โดยผู้บริหารคาดว่าจะโตแข็งแกร่งอีกปีใน C2027 เราอ่านว่า INTC วางแผนต่อยอดจาก networking ไปสู่ compute และในระยะยาวคือ accelerator โดย networking ยังเป็นโอกาสเติบโตเพราะต้นทุนพลังงานของการเคลื่อนย้ายข้อมูล หมุดพิสูจน์สำคัญของ C2027 คือการเปลี่ยน hyperscaler อย่างน้อยหนึ่งรายจาก compute ASIC แบบ ARM ไปเป็น x86 ซึ่งผู้บริหารเห็นว่าทำได้ แม้จะมีหลาย hyperscaler สนใจ licensing แต่ INTC วางแผนหารายได้จาก x86 ผ่านโมเดลแบบ ASIC แทน licensing ในลักษณะคล้ายกับที่ AVGO หารายได้จาก SerDes IP ในปัจจุบัน อัตรากำไรขั้นต้นของ PBS ยังต่ำกว่าค่าเฉลี่ยบริษัทมาก แต่ผู้บริหารเห็นพื้นที่ปรับปรุงอย่างมีนัยสำคัญเมื่อเวลาผ่านไปโดยการเสนอบริการออกแบบ การผลิต wafer และ advanced packaging</p>
+<h3>🟥 Advanced Micro Devices (AMD) — Jean Hu, CFO &amp; Treasurer; Mark Papermaster, EVP &amp; CTO</h3>
+<p><strong>CY27 Outlook (แนวโน้ม CY27).</strong> AMD ย้ำรายได้บริษัทโต &gt;80% ในปี 2027 โดย server CPU คาดว่าจะเพิ่มเป็นสองเท่าและ data center GPU โตเร็วกว่านั้น ผู้บริหารไม่เห็นอุปสงค์เสื่อมลงและยังเห็นอุปสงค์สูงกว่าซัพพลาย ขณะที่ความต้องการปี 2027 มีซัพพลายหน่วยความจำ substrate และ advanced packaging รองรับแล้ว</p>
+<p><strong>Demand (อุปสงค์).</strong> AMD ยังเห็นอุปสงค์ compute แบบ &quot;insatiable&quot; และไม่เห็นการลดความต้องการกำลังการผลิตระยะยาวของลูกค้า รวมถึงในปี 2028 ผู้บริหารเชื่อว่า agentic AI กำลังเคลื่อนจากการปรับปรุงผลิตภาพรายจุดสู่ระบบอัตโนมัติทั้งขั้นตอนงาน โดยการใช้งานช่วงแรกแสดง ROI ที่จับต้องได้ ขณะที่การนำไปใช้ในองค์กรวงกว้างยังอยู่ในระยะแรก</p>
+<p><strong>Server CPU.</strong> รายได้เซิร์ฟเวอร์เพิ่มเป็นสองเท่า Y/Y ในไตรมาสที่แล้ว และ AMD คาดว่าจะเพิ่มเป็นสองเท่าอีกครั้งทั้งในไตรมาสปัจจุบันและในปี 2027 การนำ agentic AI ไปใช้ก็เร่งตัวขึ้นนับตั้งแต่ AMD กำหนด server TAM ปี 2030 ที่ $220B ขณะที่หน่วยความจำที่หาได้เพิ่มอาจเป็นแรงหนุนด้านบวก ผู้บริหารยังมั่นใจทั้งการเติบโตของ TAM และการแย่งส่วนแบ่งของ EPYC ต่อเนื่อง</p>
+<p><strong>EPYC.</strong> AMD โต้มุมมองที่ว่า agentic AI เอื้อ Arm เชิงโครงสร้าง โดยแย้งว่าความต่างทางสถาปัตยกรรมของ x86 กับ Arm ตอนนี้เหลือเพียงไม่กี่เปอร์เซ็นต์ และการปรับให้เหมาะกับ workload สำคัญกว่า โดย AMD เน้นความได้เปรียบสำคัญจากความกว้างของ roadmap จุดปรับ core ที่หลากหลาย และสถาปัตยกรรม chiplet</p>
+<p><strong>Gross Margin (อัตรากำไรขั้นต้น).</strong> GM ของ GPU ยังต่ำกว่าค่าเฉลี่ยบริษัทและต่ำกว่า server CPU เชิงโครงสร้าง แต่ผู้บริหารคาดว่าขนาดและผลิตภัณฑ์รุ่นถัดไปจะลดผลกระทบดังกล่าวเมื่อเวลาผ่านไป</p>
+<p><strong>China (จีน).</strong> ~22% ของรายได้ถูกเรียกเก็บจากจีน/ฮ่องกงใน 10-K ล่าสุดของ AMD แต่ผู้บริหารเน้นว่าตัวเลขนี้ประเมินอุปสงค์ปลายทางจริงของจีนสูงเกินไปอย่างมาก ที่สำคัญกว่านั้น รายได้ DC GPU จากจีนไม่มีนัยสำคัญใน Q2/Q3 คาดว่าจะยังไม่มีนัยสำคัญใน Q4 และมีลักษณะเดียวกันสำหรับปี 2027 AMD ส่งมอบเพียงส่วนเล็กของปริมาณที่ได้รับอนุญาตส่งออก เพราะซัพพลายที่หายากถูกจัดสรรให้ลูกค้าสหรัฐฯ และลูกค้าทั่วโลกก่อน</p>
+<h3>🟧 Qualcomm (QCOM) — Cristiano Amon, President &amp; CEO</h3>
+<p><strong>Data Center.</strong> QCOM ย้ำการคาดการณ์ DC ปี FY27 ที่ $5B แม้จะมีข้อจำกัดด้านกฎระเบียบใหม่ โดยผู้บริหารเน้นว่าแนวโน้มนี้ถูกจำกัดด้วยซัพพลาย เป้าหมาย $15B ปี FY29 ส่วนใหญ่มี engagement ของลูกค้าที่มีอยู่แล้วรองรับ ขณะที่ pipeline ยังขยายต่อ</p>
+<p><strong>High Bandwidth Compute.</strong> สถาปัตยกรรม stacked-LPDDR ของ QCOM แสดงประสิทธิภาพด้านพลังงานดีกว่าเป้า โดย yield ของซิลิคอนเริ่มแรกอยู่ที่ &gt;52% แล้ว ผู้บริหารเชื่อว่าการผสมผสานระหว่าง high bandwidth, พลังงานต่ำ และความสามารถในการผลิต อาจสร้างความแตกต่างให้บริษัท เมื่อสถาปัตยกรรม inference แยกส่วนมากขึ้นและลูกค้าปรับให้เหมาะกับ TCO มากขึ้น</p>
+<p><strong>CPU.</strong> QCOM มอง CPU เป็นโอกาสส่วนเพิ่มที่มีขนาดใหญ่นอกเหนือจาก engagement DC ที่มีอยู่ โดยลูกค้าที่คาดหวังรอประเมินซิลิคอนจริง และผู้บริหารชี้ประสิทธิภาพด้านพลังงานเป็นตัวสร้างความแตกต่างสำคัญ แม้ custom ASIC จะมี GM ต่ำกว่าซิลิคอนแบบ merchant แต่ผู้บริหารกล่าวว่าทั้ง engagement กับ Amazon และธุรกิจ DC โดยรวมเป็นบวกต่ออัตรากำไรจากการดำเนินงานของ QCOM</p>
+<p><strong>Handsets (โทรศัพท์มือถือ).</strong> บริษัทเห็นสัญญาณช่วงแรกว่า agentic AI อาจขับวงจรสถาปัตยกรรม/เนื้อหาของมือถืออีกรอบ โดยเฉพาะลูกค้า frontier AI ขอให้รันโมเดลขนาด 100B parameter ในรูปแบบโทรศัพท์ที่แบตอยู่ได้ทั้งวันภายในปี 2028 ซึ่งช่วยขับ AI coprocessor ใหม่ของ QCOM ที่สำคัญ ผลบวกทั้งหมดนี้ไม่ได้อยู่ในการคาดการณ์ handset ของ QCOM ซึ่งสมมติว่า FY27 ทรงตัวถึงลดลง ก่อนอาจกลับมาโตหลักเดียว</p>
+<p><strong>Android.</strong> ผู้บริหารมอง Android ค่อนข้างเสถียร โดย Snapdragon ระดับพรีเมียมอยู่ในตำแหน่งดีในจีน และส่วนแบ่ง Samsung ~70% เป็นฐานการสร้างแบบจำลอง เราคิดว่านัยคือความเสี่ยงของ handset ระยะใกล้เชื่อมกับแรงกดดันด้านอุปสงค์ปลายทางที่เกิดจากหน่วยความจำเป็นหลัก ไม่ใช่การปรับสต็อกอีกรอบหรือการเสียส่วนแบ่งที่มีนัยสำคัญ</p>
+<p><strong>Auto / IoT / Physical AI.</strong> QCOM ใช้แพลตฟอร์ม auto ขยายไปยัง industrial และ robotics โดยเนื้อหา automotive ขยายไปสู่ autonomy ระดับ Level 2++, Level 3 และ Level 4 และผู้บริหารเห็นการแย่งส่วนแบ่ง SoC เพิ่มเติม Personal AI ก็กำลังกลายเป็นตัวขับการเติบโตของ IoT ที่ใหญ่ขึ้น โดย QCOM ระบุว่าแบตเตอรี่ ~8 ชั่วโมงคือจุดที่เหมาะที่สุดสำหรับการใช้แว่นในวงกว้าง ส่วน robotics ยังอยู่ในระยะเริ่ม โดยโดรนกำลังขยายตัว แต่ humanoid ในปริมาณที่มีนัยสำคัญยังอีกหลายปี</p>
+<p><strong>SpaceX.</strong> ความร่วมมือกับ SpaceX ควรเริ่มมีส่วนร่วมในช่วงปลาย FY27 แต่เป็นเหตุการณ์ของ FY28 เป็นหลัก โดย QCOM จัดหาซิลิคอนสำหรับ radio unit และ accelerator card สำหรับ digital unit ในเครือข่ายภาคพื้นดินทั่วประเทศ ผู้บริหารเชื่อว่าการมีซิลิคอนทั้งสองฝั่งของ radio อาจเร่งนวัตกรรม modem 5G/รุ่นถัดไป แต่ไม่เห็นศักยภาพ QTL เพิ่มจากความร่วมมือนี้ โดยอธิบายว่า licensing มีเสถียรภาพสูงอยู่แล้วตลอดถึง 6G multimode</p>
+<h3>🟫 Lam Research (LRCX) — Tim Archer, President &amp; CEO; Doug Bettinger, EVP &amp; CFO</h3>
+<p><strong>Demand in C2027 (อุปสงค์ปี C2027).</strong> LRCX ชี้ว่าลูกค้ายังถามว่าจะได้เครื่องมือเร็วแค่ไหน โดยยังไม่มีการเลื่อนจนถึงตอนนี้ ผู้บริหารมีทัศนวิสัยถึง C2028 และยังไม่เห็นการเปลี่ยนแปลง แม้ยอมรับว่าแผนยังอาจเปลี่ยนได้</p>
+<p><strong>SAM.</strong> LRCX ชี้ว่า SAM ขยายราว ~4ppt คิดเป็นโอกาสเพิ่ม ~$8B ผู้บริหารบอกว่า LRCX โตเร็วกว่าคู่แข่งทั้งหมดแบบ Q/Q และเราเห็นว่าน่าสนใจเป็นพิเศษที่เครื่องมือ etch แบบ F/L กำลังช่วยขับการเติบโตนำหน้านี้ เมื่อได้รับความนิยมใน DRAM ซึ่งลูกค้ากำลังเพิ่ม etch stop layer KV cache ที่ใหญ่ขึ้นและ model routing หนุนอุปสงค์ NAND เมื่อลูกค้าปรับการใช้ token ให้เหมาะสม ที่สำคัญกว่านั้น อาจเปิดประตูสู่ผลิตภัณฑ์ใหม่ที่อิงกับ SLC</p>
+<p><strong>CSBG.</strong> LRCX เห็นอุปสงค์ของลูกค้าแข็งแกร่งต่อระบบอัตโนมัติของบริการ บริษัทเป็นรายแรกที่นำ cobot ออกสู่ตลาด และกำลังเดินสองแนวทางพัฒนาคู่ขนาน ครอบคลุม end effector และซอฟต์แวร์</p>
+<p><strong>MATCH Act.</strong> ผู้บริหารอธิบายว่าผลกระทบทางอ้อมมีจำกัด แม้ขอบเขตของกฎหมายยังไม่แน่นอน เมื่อเวลาผ่านไป ผู้บริหารคาดว่าการเติบโตใน F/L, DRAM และ advanced packaging จะลดอิทธิพลของจีนต่อผลประกอบการ ที่สำคัญ เราคิดว่าการเปลี่ยนการลงทุนหน่วยความจำไปนอกจีนอาจเป็นประโยชน์ต่อ MU และต่อเนื่องไปถึง LRCX ยอดขายให้บริษัทข้ามชาติในจีนเพิ่มขึ้นในไตรมาส Sep และคาดว่าจะเพิ่มอีกในไตรมาส Dec</p>
+<p><strong>Gross Margin (อัตรากำไรขั้นต้น).</strong> ผู้บริหารยังเห็นประโยชน์จากการดำเนินงานใกล้ลูกค้ามากขึ้น โรงงานแห่งที่สองกำลัง ramp เร็วกว่าและสร้างผลผลิตต่อตารางฟุตมากกว่า ส่วน LRCX กำลังปรับปรุงโรงงานแรกเพื่อเพิ่มความหนาแน่นของผลผลิต</p>
+<p><strong>Supply Chain (ห่วงโซ่อุปทาน).</strong> LRCX คาดว่าจะจัดหาชิ้นส่วนจากอินเดียราว ~$1B เพิ่มเติมจากขนาดที่มีอยู่แล้วในเกาหลี มาเลเซีย และออสเตรีย ซัพพลายเออร์ลงทุนล่วงหน้าก่อนอุปสงค์ ทำให้ความต้องการ LTA ระยะใกล้จำกัด การทำ localization มุ่งที่ frame และ chamber</p>
+<h3>🟨 KLA Corporation (KLAC) — Bren Higgins (CFO)</h3>
+<p><strong>Demand Environment (สภาพอุปสงค์).</strong> ผู้บริหารชี้ว่าการพูดคุยกับลูกค้าในช่วงหลายเดือนที่ผ่านมาวนอยู่รอบการเร่งตัว ไม่ใช่การชะลอตัว ลูกค้ายังผลักดันให้ส่งมอบเครื่องมือเร็วขึ้น</p>
+<p><strong>C2027 Outperformance (การโตนำในปี C2027).</strong> KLAC ค่อนข้างชัดเจนเรื่องความคาดหวังที่จะโตเร็วกว่า WFE ในปี C2027 แม้ Memory จะเพิ่มเป็น ~40% ของ mix ธุรกิจ (เทียบ ~30% ใน C2026) ซึ่งเราเห็นว่าน่าประทับใจเป็นพิเศษ เพราะในอดีตสิ่งนี้เคยเป็นแรงฉุดต่อการเติบโตสัมพัทธ์ของ KLAC แม้ WFE ของ DRAM จะโต ~60% Y/Y ในปี C2026 KLAC ดูเหมือนเสียส่วนแบ่ง WFE รวมเพียง ~20bps ซึ่งตอกย้ำว่าความเข้มข้นของ process control ใน DRAM ดีขึ้นเชิงโครงสร้าง</p>
+<p><strong>Gross Margin / Memory Cost Headwinds (GM / แรงต้านจากต้นทุนหน่วยความจำ):</strong> เรารู้สึกว่าบริษัทคาดว่า GM จะอยู่คร่าวๆ ในช่วง ~62.5-63% ตลอดปี C2027 โดย operating leverage ส่วนใหญ่ถูกหักล้างด้วยต้นทุนวัตถุดิบที่สูงขึ้นและความผันผวนของ mix รายไตรมาส ต้นทุนหน่วยความจำที่สูงขึ้นในระบบ image computing เป็นแรงต้านต่อ GM บริษัทเล็กน้อยเกิน &gt;100bps โดยมีผลชัดเจนกว่าในผลิตภัณฑ์บางตัว เนื่องจาก Services ทำให้การเปิดรับความเสี่ยงนี้เจือจางลง</p>
+<p><strong>Pricing (ราคา).</strong> เมื่อเราถามเรื่องราคา KLAC ชี้ว่าแทนที่จะขึ้นราคาแบบเหมาเข่ง บริษัทจะใช้ผลิตภัณฑ์รุ่นย่อยใหม่เพื่อรีเซ็ตราคาต่อไป และรับส่วนหนึ่งของมูลค่าส่วนเพิ่มที่ส่งมอบ พร้อมตอบเป้า cost-of-ownership ของลูกค้า ดังนั้นผู้บริหารยังมุ่งเปิดตัวเครื่องมือรุ่นใหม่ทุก 18-24 เดือน ซึ่งสร้างโอกาสในการตั้งราคาระบบใหม่ ปรับต้นทุนวัตถุดิบ และหักล้างแรงกดดันจากเงินเฟ้อ</p>
+<p><strong>Advanced Packaging:</strong> KLAC คาดว่ารายได้ระบบ process control จาก advanced packaging จะอยู่ที่ ~$1.1B ในปี C2026 (+70%+ Y/Y, ~2x การเติบโตของตลาด) บวกอีก ~$300MM จากธุรกิจอุปกรณ์กระบวนการ (SPTS) — ซึ่งนัยคือ exposure รวมกับ advanced packaging ~$1.4B นอกจากนี้ KLAC ระบุว่ารายได้ process control เมื่อเทียบกับ TAM อุปกรณ์ advanced packaging ที่กว้างกว่าราว ~$14-15B เพิ่มจาก ~2% ในปี C2023 เป็น ~8% ในวันนี้ ประมาณการของบุคคลที่สามชี้ว่าส่วนแบ่งของ KLAC อยู่ที่ ~50-55% ในปี C2025 โดยผู้บริหารคาดว่าจะแย่งส่วนแบ่งได้เพิ่มในปี C2026</p>
+<h3>🟦 Texas Instruments (TXN) — Haviv Ilan, Chairman, President &amp; CEO</h3>
+<p><strong>Demand (อุปสงค์).</strong> อุปสงค์ยังขยายวงทั้งตลาดปลายทางและภูมิภาค โดย industrial ฟื้น automotive ดีขึ้น และ data center ยังแข็งแกร่ง ผู้บริหารเชื่อว่าความแข็งแกร่งนี้ส่วนใหญ่สะท้อนอุปสงค์จริงมากกว่าการสะสมสต็อก ขณะที่ภาคย่อยของ industrial จำนวนมากยังต่ำกว่าจุดสูงสุดก่อนหน้า</p>
+<p><strong>Pricing (ราคา).</strong> สภาพราคาเปลี่ยนเป็นบวก จากที่ TXN เคยลดราคาระดับ LSD % ในอดีต มาเป็นการขึ้นราคาในปีนี้ เพราะอุปสงค์เกินซัพพลาย ผู้บริหารเห็นศักยภาพที่จะขึ้นเพิ่มในปี 2027 หากอุปสงค์ยังแข็งแกร่ง แม้ราคาอาจผ่อนลงหากอุปสงค์ชะลอ</p>
+<p><strong>Capacity (กำลังการผลิต).</strong> การใช้กำลังการผลิตที่สูงขึ้นทำให้ TXN เพิ่มเครื่องมือภายในพื้นที่ที่มีอยู่ โดยคาดว่า wafer output ส่วนเพิ่มจะมาเร็วที่สุดในไตรมาสนี้ cleanroom ที่มีอยู่ และกำลังผลิตเพิ่มที่ Sherman และ Lehi ทำให้ TXN อยู่ในตำแหน่งที่ดีกว่าที่จะรองรับอุปสงค์ถึงปี 2028+</p>
+<p><strong>Share (ส่วนแบ่ง).</strong> ผู้บริหารเห็นโอกาสแย่งส่วนแบ่งเมื่อคู่แข่งให้ความสำคัญกับพอร์ตส่วนที่แคบลงท่ามกลางข้อจำกัดกำลังผลิต TXN เชื่อว่าการลงทุนด้านการผลิตก่อนหน้านี้ทำให้อยู่ในตำแหน่งดีกว่าช่วงขาขึ้นรอบก่อน ที่ข้อจำกัดด้าน cleanroom ทำให้เข้าร่วมอุปสงค์ได้ไม่เต็มที่</p>
+<p><strong>Industrial.</strong> Industrial ยังเป็นตลาดปลายทางที่น่าสนใจเพราะลูกค้าหลากหลายและพลวัตการแข่งขันที่เอื้อ นอกเหนือจากการฟื้นเชิงวัฏจักร ผู้บริหารชี้การเติบโตเชิงโครงสร้างใน automation, energy infrastructure, A&amp;D (ดาวเทียม/โดรน), humanoid และ edge AI</p>
+<p><strong>Margins / FCF (อัตรากำไร / FCF).</strong> ผู้บริหารย้ำช่วงเป้า FCF ปี 2026 ที่ $8-12/sh โดยการเติบโต FCF/share ระดับสองหลักเป็น north star ระยะยาว และเน้นว่าอุปสงค์ที่ต่อเนื่องจะเป็นเหตุผลให้ capex สูงขึ้น หากอุปสงค์ยังอยู่ TXN เชื่อว่ารายได้ กระแสเงินสดจากการดำเนินงาน capex และ FCF/share สามารถโตได้ทั้งหมด โดย capex ใช้เงินจากกระแสเงินสดจากการดำเนินงานพร้อมรักษาการเติบโตของ FCF/share</p>
+<p><strong>Data Center.</strong> อุปสงค์ data center ยังแข็งแกร่ง พร้อมกับการเติบโตที่เกี่ยวข้องของ energy infrastructure และอุปกรณ์ทดสอบ TXN ตั้งใจเข้าร่วมทั่วทั้ง power tree รวมถึง converters, high voltage, 800V และ GaN power stages ผู้บริหารเชื่อว่าการลงทุน energy infrastructure ยั่งยืนได้แม้ capex ของ DC จะหยุดพัก เพราะ electrification ที่กว้างขึ้นและความต้องการพลังงานที่เพิ่มขึ้น</p>
+<p><strong>Embedded.</strong> Embedded โต &gt;20% ใน 3Q เมื่อการฟื้นตัวดำเนินต่อ แม้ยังตามหลัง analog ผู้บริหารยังลงทุนใน R&amp;D ต่อ และเชื่อว่า embedded สามารถเป็นผู้ร่วมสร้างการเติบโต FCF ได้ใกล้เคียง Analog ในท้ายที่สุด</p>
+<p><strong>Silicon Labs.</strong> ผู้บริหารดูเห็นด้วยว่าโอกาส cost synergy $450MM ทำได้มาก และเริ่มมีกำลังใจมากขึ้นกับ revenue synergies ที่เป็นไปได้ แต่ไม่ได้ระบุตัวเลขโอกาสด้านรายได้</p>
+<h3>🟩 Microchip Technology (MCHP) — Steve Sanghi, CEO; Eric Bjornholt, SVP &amp; CFO; Brian McCarson, CVP</h3>
+<p><strong>Demand (อุปสงค์).</strong> อุปสงค์ยังดีขึ้นต่อเนื่อง โดย BTB เดือน Oct/Nov สูงกว่า 1 อย่างมีนัยสำคัญ และจัดหากำลัง OSAT เพิ่มได้ ซึ่งหนุนให้ปรับ guidance ไตรมาส Dec ขึ้นเป็น -1%/+1% จาก -3%/+1% เทียบกับฤดูกาลปกติของไตรมาส Dec ที่ลด 3–5% ไตรมาส Mar ก็กำลังดีกว่าฤดูกาล โดยมี backlog ที่แข็งแรงและกำลังการผลิตเพิ่มรองรับ</p>
+<p><strong>Supply (ซัพพลาย).</strong> ซัพพลายกำลังดีขึ้น โดย MCHP จัดหากำลัง OSAT เพิ่มพร้อมกับ ramp โรงงานภายใน lead time ยืดออกและผู้บริหารขอให้ลูกค้าให้ทัศนวิสัย backlog ระยะยาวขึ้น เพื่อสร้างกำลังการผลิตให้ตรงกับ product mix ที่เหมาะสม</p>
+<p><strong>Pricing (ราคา).</strong> MCHP ปรับราคาแบบเฉพาะเจาะจงมีผล 8/15 เพื่อชดเชยต้นทุนที่เพิ่มจากซัพพลายเออร์ แรงงาน และเงินเฟ้ออื่นๆ และอาจปรับเพิ่มอีกในปี 2027 หากต้นทุนยังเพิ่ม ผู้บริหารยังมุ่งรักษาความสัมพันธ์ลูกค้ามากกว่าเพิ่มราคาให้สูงสุด และเชื่อว่าการที่คู่แข่งขึ้นราคาซ้ำๆ กำลังสร้างโอกาสแย่งส่วนแบ่ง</p>
+<p><strong>Margins (อัตรากำไร).</strong> guidance GM ไตรมาสปัจจุบันอยู่ที่ ~64.5% (ค่ากลาง) เทียบกับเป้าระยะยาว ~65% ของ MCHP ค่า underutilization คาดว่าจะทรงตัวคร่าวๆ Q/Q ก่อนดีขึ้นในไตรมาสหน้าเมื่อ utilization ของโรงงานและ assembly/test ปรับขึ้น</p>
+<p><strong>DCS Spin-off (การแยก DCS).</strong> MCHP วางแผนตั้ง DCS เป็นบริษัทอิสระในวันที่ 4/27 และจากนั้นจะทำ IPO ในช่วง 12-18 เดือนถัดไป โดยยังถือหุ้น ~80% ผู้บริหารชี้ว่าส่วนใหญ่เกิดจากความต่างของ go-to-market ช่องทางขาย ความเร็วของการออกแบบ ข้อกำหนดค่าตอบแทนจูงใจ และขนาดของโอกาสเมื่อเทียบกับธุรกิจหลัก</p>
+<p><strong>DCS Products (ผลิตภัณฑ์ DCS).</strong> DCS โต 55% Y/Y ในไตรมาสที่แล้ว ทำให้เป็นกลุ่มที่โตเร็วที่สุดของ MCHP ผู้บริหารเชื่อว่าการลงมือทำฟื้นตัวหลังพลาด PCIe Gen5 โดยกำหนดการผลิตภัณฑ์ Gen6 ถูกเลื่อนเข้ามาหกเดือน และได้ design win Gen6 27 รายการ ทั้งหมดมาจากคู่แข่ง</p>
+<p><strong>Core Markets (ตลาดหลัก).</strong> ผู้บริหารมองวัฏจักรธุรกิจโดยรวมว่าอยู่ในสภาพดี การฟื้นตัวของ industrial เริ่มค่อนข้างช้า ขณะที่การผลิตรถยนต์ทั่วโลกในหน่วยทรงตัวคร่าวๆ แต่เนื้อหา semiconductor เพิ่มขึ้นอย่างมีนัยสำคัญ การเติบโตในไตรมาสล่าสุดอยู่ที่ ~50% Y/Y ใน industrial, ~19% ใน automotive และ ~40% ใน A&amp;D สต็อกของ distributor ยังต่ำกว่าปกติมาก โดยเริ่มมีการเติมสต็อกบางส่วนเมื่อ lead time ยืดออก</p>
+<h3>🟦 Analog Devices (ADI) — Rich Puccio, EVP &amp; Chief Financial Officer</h3>
+<p><strong>Demand (อุปสงค์).</strong> อุปสงค์ยังแข็งแกร่งและขยายวง โดย BTB &gt;1 ในทุกตลาดปลายทางยกเว้น consumer และไม่มีการเลื่อนหรือยกเลิกที่มีนัยสำคัญนอก consumer ผู้บริหารคาดว่าปี 2027 จะเป็นปีเติบโตแข็งแกร่งและกว้างอีกปี โดยประมาณ 70% ของธุรกิจยังต่ำกว่าจุดสูงสุดและ consumption ก่อนหน้า ซึ่งยังเหลือศักยภาพการฟื้นเชิงวัฏจักร</p>
+<p><strong>Capacity (กำลังการผลิต).</strong> ADI เพิ่มการลงทุน cleanroom และ backend เพื่อรองรับอุปสงค์ที่แข็งแกร่งขึ้นและ design-in สูงสุดเป็นประวัติการณ์ โดยการใช้จ่ายบางโครงการต่อเนื่องไปถึง FY28 mix การผลิตแบบผสมภายใน/ภายนอกจะไม่เปลี่ยนหลังการลงทุนนี้ ผู้บริหารยังคาดว่า FCF ใน FY27 จะสูงขึ้นแม้ capex อยู่ในระดับสูง</p>
+<p><strong>Data Center.</strong> Data center โตราว ~90% Y/Y โดยรายได้แบ่งคร่าวๆ ระหว่าง optical และ power และ design-in เพิ่ม &gt;100% ฝั่ง Optical ควรได้ประโยชน์จากการเปลี่ยนจาก 800G ไป 1.6T/3.2T ขณะที่ power เป็นโอกาสแย่งส่วนแบ่งที่ใหญ่กว่า เมื่อสถาปัตยกรรมเคลื่อนไปสู่ vertical power, IVR และ 800V เพราะ ADI ยังไม่ใช่ผู้เล่นหลักใน lateral power มาจนถึงตอนนี้</p>
+<p><strong>Power / Empower.</strong> Empower เสริมตำแหน่งของ ADI ใน power delivery เมื่อตลาดเปลี่ยนจาก lateral ไปสู่ vertical power และ IVR ramp รายได้ที่มีนัยสำคัญคาดว่าจะมาในปี 2028/29 เมื่อ 800V ถูกนำไปใช้ Empower มี design win ด้าน capacitor แล้ว โดยผู้บริหารมอง IVR เป็นโอกาสขยาย SAM ระยะยาวที่ใหญ่กว่า</p>
+<p><strong>Industrial / A&amp;D.</strong> Industrial ยังฟื้นต่อและควรให้แรงหนุนด้าน mix ที่เป็นบวก ขณะที่ design-in ของ A&amp;D เพิ่มมากกว่า 100% Y/Y ท่ามกลางความแข็งแกร่งในด้านกลาโหม ดาวเทียม และโดรน ผู้บริหารเห็นทั้งการฟื้นเชิงวัฏจักรและการลงทุนโครงสร้างพื้นฐานเชิงโครงสร้างหนุนการเติบโต</p>
+<p><strong>Automotive.</strong> ADI ยังโตเร็วกว่า SAAR ผ่านการแย่งส่วนแบ่งและเนื้อหาที่เพิ่ม โดยรายได้ automotive เพิ่ม 12% แม้ปริมาณของอุตสาหกรรมลดลง การเจาะ ADAS ระดับ Level 2 และ Level 3 ในอนาคตที่เพิ่มขึ้นเป็นตัวขับสำคัญผ่าน GMSL และ power ที่ปลอดภัยเชิงหน้าที่ ควบคู่กับการเติบโตของเนื้อหา immersive cabin ผ่าน A2B และ DSP</p>
+<p><strong>Pricing / Margins (ราคา/อัตรากำไร).</strong> ADI ใช้ราคาเพื่อชดเชยเงินเฟ้อ ไม่ใช่เพื่อขยายอัตรากำไร โดยแรงกดดันต้นทุนกว้างขึ้นทั้ง wafer, assembly และ test ผู้บริหารคาดว่าการลดลงของอัตรากำไรใน 1Q เป็นเรื่องชั่วคราว และ GM กับอัตรากำไรจากการดำเนินงานจะดีขึ้นหลังจากนั้นเมื่อ industrial mix ฟื้นและรายได้โตเร็วกว่า opex โดย opex คาดว่าจะโตที่ 50% ของอัตราการเติบโตของรายได้หรือต่ำกว่า</p>
+<p><strong>Maxim / Alif.</strong> revenue synergies ของ Maxim ถึง ~$900MM ในปี 2026 เทียบกับเป้าเดิม $1B ในปี 2027 ส่วน Alif เพิ่มแพลตฟอร์ม MCU และ sensor-fusion แบบ AI-native สำหรับ physical AI โดยมี design win อยู่แล้วและโอกาสขยายจาก consumer ไปสู่ robotics และ automotive</p>
+<h3>🟩 ON Semiconductor (ON) — Thad Trent, EVP &amp; CFO</h3>
+<p><strong>AI Data Center.</strong> อุปสงค์ยังแข็งแกร่ง โดย BTB อยู่ในระดับดีและลูกค้ายังผูกพันกับโปรแกรมต่อเนื่อง ขณะที่ ON คาดว่ารายได้ AI DC จะโต 150% ในปี 2026 ไปที่ ~ $620MM ก่อนเพิ่มเป็นสองเท่าอีกครั้งในปี 2027 design ส่วนใหญ่ของปี 2027 ล็อกแล้ว โดย backlog ทยอยสะสมเข้าสู่ปี 2028</p>
+<p><strong>Share (ส่วนแบ่ง).</strong> ผู้บริหารเห็นการเติบโตของ AI DC ถูกขับด้วยการแย่งส่วนแบ่งมากขึ้น โดย ON ใช้ความสามารถด้านพลังงานที่พัฒนาจากการลงทุนใน automotive หลายปี บริษัทชี้ชัยชนะ Vcore ที่แทนผู้ถือครองเดิม และเชื่อว่า ON กับ Infineon อยู่ในตำแหน่งเฉพาะตัวด้วยโซลูชันที่ครอบคลุม power tree ตั้งแต่ grid ถึง core</p>
+<p><strong>Capacity (กำลังการผลิต).</strong> Utilization เพิ่มจาก 68% ตอนสิ้นปี 2025 เป็น ~83% ในวันนี้ เทียบกับ ~92-93% ที่การใช้เต็มที่ ซึ่งยังเหลือพื้นที่กำลังการผลิตติดตั้งมีนัยสำคัญ แม้ power product corridor บางส่วนยังตึงเพราะรอบการผลิต 4-6 เดือน ON ย้ายซัพพลายจาก auto ไป AI DC ชั่วคราวเพราะอุปสงค์แรง แต่ไม่คาดว่าธุรกิจจะเสื่อมสภาพ (perishable) โดยเฉพาะที่เป็น sole source การเติมสต็อก auto ที่เลื่อนไปควรเป็นแรงหนุนใน 1Q</p>
+<p><strong>Gross Margin (อัตรากำไรขั้นต้น).</strong> Utilization ที่สูงขึ้นยังเป็นตัวขับ GM ระยะใกล้หลัก โดยผู้บริหารประเมินว่า ~25bps ต่อ utilization หนึ่งจุด และคาดว่า utilization จะถึงระดับ 80% ปลายๆ ภายในสิ้นปี 2027 ในระยะยาว ผู้บริหารเห็นอีก ~400bps จาก mix/ผลิตภัณฑ์ใหม่ และ ~225bps จาก Fab Right ขณะที่การเติบโต opex ปี 2027 ควรต่ำกว่าครึ่งหนึ่งของอัตราการเติบโตรายได้มาก เมื่อ ON กลับไปสู่โมเดล opex ระยะยาว 15%</p>
+<p><strong>Pricing (ราคา).</strong> ON ปรับราคาแล้วสองรอบเพื่อกู้ต้นทุนวัตถุดิบที่สูงขึ้น และตอนนี้เลือกขึ้นราคาเฉพาะจุดที่ซัพพลายตึง โดยผู้บริหารคาดว่าจะมีเงินเฟ้อและการขึ้นราคาในอุตสาหกรรมเพิ่มในปี 2027 การรับประกันซัพพลายสำคัญขึ้นสำหรับลูกค้า โดยเฉพาะใน AI DC แม้ราคาเพื่อกู้ต้นทุนไม่จำเป็นต้องแปลงเป็น GM % ที่สูงขึ้น</p>
+<p><strong>Power Architecture (สถาปัตยกรรมพลังงาน).</strong> ผู้บริหารคาดว่าการเปลี่ยนสู่ 800V จะมีนัยสำคัญมากขึ้นในปลายปี 2027/2028 การเลื่อนไปหนึ่งหรือสองไตรมาสจะไม่กระทบเป้า AI DC ปี 2030 ที่ $3.0B โดยผู้บริหารคาดว่า 800V จะเป็นหลักในตอนนั้น และมองการเปลี่ยนผ่านเป็นแบบค่อยเป็นค่อยไป ไม่ใช่ทั้งหมดหรือไม่มีเลย</p>
+<p><strong>IVR / Ferric.</strong> Power delivery กำลังก้าวหน้าจากสถาปัตยกรรม lateral ในปัจจุบันไปสู่ vertical delivery และท้ายที่สุดคือ IVR ที่ผนวกในโมดูลใต้ XPU ผู้บริหารคาดว่า ASP จะสูงขึ้นตลอดการเปลี่ยนผ่าน โดยรายได้ Ferric เริ่มแรกในปี 2028 และ ramp ที่ใหญ่ขึ้นเริ่มปี 2029 ที่สำคัญ ผู้บริหารมอง Ferric เป็นโอกาสแย่งส่วนแบ่งเป็นหลักมากกว่าเนื้อหาส่วนเพิ่ม ซึ่งเร่ง time-to-market ของ ON ใน IVR และมีส่วนทำให้เป้า AI DC ปี 2030 เพิ่มเป็น $3.0B จาก $2.5B ก่อนหน้า</p>
+<p><strong>New Products (ผลิตภัณฑ์ใหม่).</strong> TREO เป็นโอกาสรายได้ระยะใกล้ที่เร็วที่สุด โดยรายได้กำลัง ramp สู่เป้า $1B ปี 2030 ที่ GM ~60–70% ขณะที่แพลตฟอร์มแบบ modular สามารถเดินจากแนวคิดไปสู่ตัวอย่างแรกได้ในราว ~หกเดือน Vertical GaN กำลังส่งตัวอย่างโดยรายได้แรกคาดในปี 2027 ส่วน EPP ยังอยู่ในระยะเร็วกว่า โดยมีลูกค้า alpha และรายได้คาดในปี 2028 หรืออาจปลายปี 2027</p>
+<p><strong>Automotive.</strong> ผู้บริหารยังตั้งเป้าการเติบโตของ automotive ~9% เมื่อ SAAR ทรงตัว โดยขับด้วยเนื้อหาต่อคันที่เพิ่ม ON เห็นเนื้อหา powertrain ~$700 ในรถ EV เทียบ ~$50 ใน ICE พร้อมโอกาสอีก ~$1,000 สำหรับทั้งสองแบบจากฟีเจอร์เพิ่ม เซนเซอร์ ความปลอดภัย และ ADAS — SAAR ที่แข็งแรงขึ้นจะเป็นแรงหนุนเพิ่ม</p>
+<p><strong>Synaptics.</strong> ธุรกรรมยังเป็นไปตามแผน โดยได้รับอนุมัติจากผู้ถือหุ้นและหน่วยงานสหรัฐฯ แล้ว และการยื่นเอกสารกำกับที่เหลือกำลังคืบหน้า จีนคาดว่าจะเป็นการอนุมัติที่ใช้เวลานานที่สุดและน่าจะเป็นรายสุดท้าย ON เห็น synergy เพิ่มเติมที่เป็นไปได้เกินกว่า $200MM ที่ระบุไว้ก่อนหน้า รวมถึงการย้ายผลิตภัณฑ์ legacy บางส่วนเข้าสู่ฐานการผลิต East Fishkill ของตน การกระจายช่องทางที่กว้างขึ้น และโอกาส cross-selling</p>
+<h3>🟦 Western Digital (WDC) — Irving Tan, CEO</h3>
+<p><strong>Demand (อุปสงค์).</strong> WDC ไม่เห็นการเปลี่ยนแปลงในแผนระยะยาวของลูกค้า โดยลูกค้าต้องการข้อตกลงเชิงพาณิชย์ที่ขยายไปถึง CY31 ผู้บริหารอธิบายว่าช่วงการย่อยสต็อกใดๆ เป็นเพียงสมมติฐาน หากอุปสงค์อ่อนลง WDC จะปกป้องอัตรากำไรและความสามารถในการทำกำไร โดยจะใช้กำลังการผลิตต่ำกว่าเต็มที่ ชะลอการเปลี่ยนผ่านผลิตภัณฑ์ และปรับสมดุล capex</p>
+<p><strong>UltraSMR.</strong> UltraSMR ให้ความจุมากกว่า CMR ~20% บนไดรฟ์ทางกายภาพเดียวกัน WDC คาดว่า UltraSMR จะถึง 60% ของ nearline bit ภายในสิ้น FY27 โดยลูกค้ารายใหญ่ที่สุดเจ็ดรายอยู่บน roadmap การนำไปใช้ภายในสิ้น CY27 และสองรายแรกอยู่ที่ 100% แล้ว ซอฟต์แวร์ legacy ยังเป็นข้อจำกัดหลัก ขณะที่ห้องปฏิบัติการ AI frontier รุ่นใหม่นำ UltraSMR ไปใช้ตั้งแต่ต้น</p>
+<p><strong>Pricing (ราคา).</strong> WDC ตั้งราคาตามคุณค่าของลูกค้า ไม่ใช่เทียบกับ NAND โดยไดรฟ์ความจุสูงขึ้นช่วยเพิ่มความหนาแน่นของ rack และประสิทธิภาพพลังงาน นอกจากนี้ EB ที่ยังไม่มีสัญญาขายได้ทันทีที่ราคา spot สูงกว่าราคา LTA ราคาเพิ่มขึ้น Y/Y มาสามไตรมาสแล้ว และผู้บริหารคาดว่าเส้นทางจะแข็งแรงขึ้นอีกสามถึงสี่ไตรมาส ก่อนที่อัตราการเพิ่มอาจผ่อนลง WDC ไม่เห็นเพดาน GM ที่กำหนดไว้ล่วงหน้า และคาดว่าอัตรากำไรขั้นต้นและความสามารถในการทำกำไรจะสูงขึ้นต่อไป</p>
+<p><strong>Cost Downs (การลดต้นทุน).</strong> การลดต้นทุนกำลังต่ำกว่ากรอบ ~10% Y/Y ของ WDC เพราะแรงต้านจากต้นทุนหน่วยความจำและเงินเฟ้อชิ้นส่วน ซึ่งควรอยู่ต่ออีกสามถึงสี่ไตรมาส ผู้บริหารคาดว่าการลดเนื้อหาหน่วยความจำและ areal density ที่สูงขึ้นจะคืนการลดต้นทุนรายปี ~10% หลังจากนั้น</p>
+<p><strong>Capex.</strong> Capex จะสูงกว่ากรอบ 4-6% ของรายได้ของ WDC ในสองปีข้างหน้า การใช้จ่ายส่วนเพิ่มส่วนใหญ่รองรับการเปลี่ยนผ่านสู่ HAMR ไม่ใช่การขยายกำลังผลิตกว้างๆ โดยหัว HAMR ต้องใช้ขั้นตอนมากกว่าหัว ePMR ราว 15-30%</p>
+<p><strong>Third HDD Supplier (ผู้ผลิต HDD รายที่สาม).</strong> ผู้บริหารไม่คาดว่าผู้ผลิต HDD รายที่สามจะป่วนตลาดอย่างมีนัยสำคัญ โดยอ้างข้อจำกัดของห่วงโซ่อุปทานภายนอกและการบูรณาการแนวดิ่งของ WDC ทั้งหัว สื่อ และ firmware โดยเฉพาะ จากคอมเมนต์ของผู้บริหาร เรารู้สึกว่าผู้ผลิตหัวภายนอกสร้างไดรฟ์ได้สูงสุดเพียง 26TB</p>
+<h3>🟫 GlobalFoundries (GFS) — Tim Breen, CEO; Sam Franklin, CFO</h3>
+<p><strong>AI Demand (อุปสงค์ AI).</strong> GFS เห็นอุปสงค์แข็งแกร่ง: ลูกค้าปรับประมาณการขึ้น ขอกำลังการผลิตเพิ่ม และลงนามข้อตกลงกำลังการผลิต หลักฐานที่ชัดเจนที่สุดคือ optical ซึ่งกำลังการผลิต SiGe 200mm ขายหมดแล้วในวันนี้ ขณะที่ SiPho ก็ขายหมดในปี 2027 และ 2028</p>
+<p><strong>Revenue Mix (สัดส่วนรายได้).</strong> Mobile ลดลงสู่สัดส่วนรายได้ของ GFS ต่ำสุดเป็นประวัติการณ์ใน 3Q เมื่อธุรกิจที่โตเร็วกว่าขยายตัว เนื้อหา automotive ยังแข็งแกร่งและ IoT กำลังฟื้น ขณะที่ mix ที่เปลี่ยนไปสู่ผลิตภัณฑ์ GM สูงกว่าก็ช่วยปรับปรุงความสามารถในการทำกำไร การ cross-qualify เทคโนโลยีข้ามโรงงานและภูมิภาคให้ความยืดหยุ่นในการเปลี่ยนทิศทางกำลังการผลิตจากอุปสงค์ mobile ที่อ่อนไปสู่ตลาดอื่นที่ใช้ technology corridor เดียวกัน</p>
+<p><strong>Gross Margin (อัตรากำไรขั้นต้น).</strong> ผู้บริหารยังตั้งเป้า GM ประมาณ 40% เมื่อออกจากปี 2028 และอย่างน้อย 45% ในระยะยาว ประมาณครึ่งหนึ่งของ bridge เริ่มแรกควรมาจาก product mix ที่ดีขึ้น ส่วนที่เหลือมาจาก productivity/การดูดซับต้นทุนคงที่ และรายได้ Technology Services ที่อัตรากำไรสูงกว่า</p>
+<p><strong>Pricing (ราคา).</strong> ผู้บริหารย้ำราคาเพิ่มขึ้น 10% Y/Y ในปี CY27 ขับด้วยการเปลี่ยน mix ต่อเนื่องและการส่งผ่านต้นทุนวัตถุดิบที่สูงขึ้น</p>
+<p><strong>Interposers.</strong> GFS คาดว่าจะ ramp การผลิต silicon interposer ให้ TSMC ในปี 2028 และอธิบายตัวเองว่าเป็นแหล่งในสหรัฐฯ แต่เพียงผู้เดียวของ TSMC โดยพฤตินัย การจัดการนี้ทำให้ TSMC ให้ความสำคัญกับการลงทุน leading-edge และ advanced packaging อื่นๆ ได้ ผู้บริหารกล่าวว่า interposer, SiGe และ photonics ล้วนเพิ่มต่อเป้าอัตรากำไรขั้นต้นระยะยาว และระบุว่ามีอุปสงค์ interposer เพิ่มเติมนอกเหนือจากข้อตกลงเริ่มแรก</p>
+<p><strong>Capex.</strong> GFS คาดว่า net capex ~$4B ใน CY27 กระจุกใน SiGe, photonics และโปรแกรม interposer ของ TSMC ผู้บริหารคาดว่าเงินจ่ายล่วงหน้าจากลูกค้าจะรองรับ &gt;1/3 ของการใช้จ่ายนี้ โดยมีข้อผูกพันด้านอุปสงค์ ~3–5 ปีในกลุ่ม communications/data center หนุนอยู่ แรงจูงใจจากรัฐบาลควรชดเชย ~40–50% ของฐานสินทรัพย์ที่ตัดค่าเสื่อมได้เมื่อเวลาผ่านไป ทำให้ค่าเสื่อมราคาส่วนเพิ่มรายปีอยู่ที่ราว $200–220MM เทียบกับราว $400MM หากไม่มีการสนับสนุน แม้ capex จะเพิ่มขึ้น GFS ย้ำเป้า FCF ที่ประมาณ 10% ของรายได้ โดยมีเงินจ่ายล่วงหน้าจากลูกค้า เงินคืนจากรัฐบาล และกระแสเงินสดพื้นฐานหนุน</p>
+<hr>
+<div class="rn-summary"><div class="rn-label"><span>Section summary</span></div><p class="rn-sum-lead">รายละเอียดคอมเมนต์ผู้บริหาร 13 บริษัท เรียงตามหัวข้อ</p><ul class="rn-sum-list"><li>แต่ละบริษัทแยกหัวข้ออุปสงค์ ราคา กำลังการผลิต อัตรากำไร และ capex</li></ul></div>
+
+</div>
+<aside class="rn-rail"><div class="rn-stat"><div class="rn-stat-v">$25B</div><div class="rn-stat-c">capex ของ MU ใน F1H27</div></div><div class="rn-stat"><div class="rn-stat-v">$3.0B</div><div class="rn-stat-c">เป้า AI DC ปี 2030 ของ ON (เดิม $2.5B)</div></div><div class="rn-stat"><div class="rn-stat-v">~$4B</div><div class="rn-stat-c">net capex ของ GFS ใน CY27</div></div></aside>
+</section>
+<section class="rn-sec has-rail" id="rn-p-s3" role="tabpanel" aria-labelledby="rn-t-s3" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">03</span><span>Valuation Method and Risk Statement (วิธีประเมินมูลค่าและข้อความความเสี่ยง)</span></h2>
+
+<p>เราใช้เทคนิคการประเมินมูลค่าหลายแบบ เช่น P/E และ EV/FCF ในการประเมินมูลค่าบริษัทที่อยู่ในรายงานนี้ ปัจจัยเสี่ยงรวมถึงแต่ไม่จำกัดเพียงปัจจัยมหภาค เช่น เศรษฐกิจถดถอย การหยุดชะงักของการค้าระหว่างประเทศ การถูกดิสรัปต์ด้านเทคโนโลยีจากสิ่งประดิษฐ์ใหม่ หรือนวัตกรรมโมเดลธุรกิจที่การเปลี่ยนแปลงเชิงโครงสร้างในอุตสาหกรรมเปลี่ยนเส้นทางในอนาคตของยอดขายหน่วย ASP และรายได้</p>
+<hr>
+
+
+</div>
+
+</section>
+<section class="rn-sec has-rail" id="rn-p-s4" role="tabpanel" aria-labelledby="rn-t-s4" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">04</span><span>Company Disclosures (ข้อมูลเปิดเผยรายบริษัท)</span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>UBS เป็น market maker (รหัส 16) ของทั้ง 13 บริษัทในตาราง</li><li>UBS ถือ long ≥0.5% (28a) ใน ADI, INTC, KLAC, MCHP, NVDA, ON, QCOM, TXN, WDC และ short ≥0.5% (28b) ใน LRCX, MU</li></ul></div>
+<table><thead><tr><th>บริษัท</th><th>รหัสการเปิดเผย</th><th>Reuters</th><th>Rating 12 เดือน</th><th>ราคา</th><th>วันที่ราคา</th></tr></thead><tbody><tr><td>Advanced Micro Devices Inc</td><td class="rn-numcell">16,7,20</td><td>AMD.O</td><td>Buy (CBE)</td><td>US$463.70</td><td>01 Dec 2026</td></tr><tr><td>Analog Devices Inc</td><td>16,28a</td><td>ADI.O</td><td>Buy</td><td>US$369.19</td><td>01 Dec 2026</td></tr><tr><td>GlobalFoundries Inc</td><td>2,4,16,6b</td><td>GFS.O</td><td>Neutral</td><td>US$40.49</td><td>01 Dec 2026</td></tr><tr><td>Intel Corp.</td><td>16,7,6a,28a</td><td>INTC.O</td><td>Neutral</td><td>US$62.54</td><td>01 Dec 2026</td></tr><tr><td>KLA Corporation</td><td>16,28a</td><td>KLAC.O</td><td>Neutral</td><td>US$152.66</td><td>01 Dec 2026</td></tr><tr><td>LAM Research Corp</td><td>16,8,28b</td><td>LRCX.O</td><td>Buy</td><td>US$207.14</td><td>01 Dec 2026</td></tr><tr><td>Microchip Technology Inc</td><td>16,28a</td><td>MCHP.O</td><td>Buy</td><td>US$64.42</td><td>01 Dec 2026</td></tr><tr><td>Micron Technology Inc</td><td>16,28b</td><td>MU.O</td><td>Buy</td><td>US$731.58</td><td>01 Dec 2026</td></tr><tr><td>NVIDIA Corp</td><td>16,8,28a</td><td>NVDA.O</td><td>Buy</td><td>US$156.67</td><td>01 Dec 2026</td></tr><tr><td>Onsemi</td><td>16,28a,20</td><td>ON.O</td><td>Neutral (CBE)</td><td>US$72.42</td><td>01 Dec 2026</td></tr><tr><td>Qualcomm Inc.</td><td>16,7,28a</td><td>QCOM.O</td><td>Neutral</td><td>US$170.67</td><td>01 Dec 2026</td></tr><tr><td>Texas Instruments Inc</td><td>16,28a</td><td>TXN.O</td><td>Buy</td><td>US$295.00</td><td>01 Dec 2026</td></tr><tr><td>Western Digital Corp</td><td>16,28a,20</td><td>WDC.O</td><td>Neutral (CBE)</td><td>US$337.22</td><td>01 Dec 2026</td></tr></tbody></table>
+<p>แหล่งที่มา: UBS Global Research; LSEG Eikon ราคาทั้งหมดเป็นราคาปิดตลาดท้องถิ่น Rating ในตารางนี้เป็น rating ที่เผยแพร่ล่าสุดก่อนรายงานนี้ และอาจใหม่กว่าวันที่ของราคาหุ้น ราคาเพิ่มเติม: Ultra Clean Holdings Inc, US$40.28 (01 Dec 2026)</p>
+<p><strong>ความหมายของรหัสที่ปรากฏ:</strong> 2 = UBS เคยเป็น manager/co-manager ในการรับประกัน/จัดจำหน่ายหลักทรัพย์ของบริษัทนี้หรือบริษัทในเครือภายใน 12 เดือนที่ผ่านมา · 4 = ภายใน 12 เดือนที่ผ่านมา UBS ได้รับค่าตอบแทนจากบริการวาณิชธนกิจจากบริษัทนี้หรือบริษัทในเครือ · 6a = บริษัทนี้เป็น หรือภายใน 12 เดือนที่ผ่านมาเคยเป็น ลูกค้าของ UBS Securities LLC โดยมีบริการด้านหลักทรัพย์ที่ไม่ใช่วาณิชธนกิจ · 6b = บริษัทนี้เป็น หรือภายใน 12 เดือนที่ผ่านมาเคยเป็น ลูกค้าของ UBS Securities LLC และ/หรือบริษัทในเครือ โดยมีบริการวาณิชธนกิจ · 7 = ภายใน 12 เดือนที่ผ่านมา UBS ได้รับค่าตอบแทนจากผลิตภัณฑ์และบริการนอกเหนือจากวาณิชธนกิจจากบริษัทนี้ · 8 = นักวิเคราะห์ที่ครอบคลุมบริษัทนี้ สมาชิกทีม หรือสมาชิกในครัวเรือน ถือหุ้นสามัญของบริษัทนี้แบบ long · 16 = UBS Securities LLC เป็น market maker ของหลักทรัพย์และ/หรือ ADR ของบริษัทนี้ · 20 = เนื่องจากหลักทรัพย์นี้มีความผันผวนสูงกว่าค่าเฉลี่ย FSR จึงถูกกำหนดไว้ที่ 15% เหนือ MRA สำหรับ rating Buy และ -15% ต่ำกว่า MRA สำหรับ rating Sell (เทียบกับ 6/-6% ในระบบ rating ปกติ) · 28a = UBS ถือสถานะ long 0.5% ขึ้นไปของหุ้นจดทะเบียนของบริษัทนี้ · 28b = UBS ถือสถานะ short 0.5% ขึ้นไปของหุ้นจดทะเบียนของบริษัทนี้</p>
+<blockquote>⚖️ <em>Required Disclosures / Global Equity Rating Definitions / UBS Global Research Disclaimer / Global Wealth Management Disclaimer ของ UBS (boilerplate ตามกฎหมาย) — ไม่แปลโดยตั้งใจ · ดูต้นฉบับใน PDF</em></blockquote>
+<hr>
+
+
+</div>
+
+</section>
+<section class="rn-sec" id="rn-p-s5" role="tabpanel" aria-labelledby="rn-t-s5" hidden>
+<div class="rn-col rn-wide">
+<div class="rn-takeaways"><div class="rn-label"><span class="rn-th">ประเด็นสำคัญ</span><span class="rn-en">Key takeaways</span></div><ol>
+<li><strong>🚀 ยังไม่เห็นจุดสูงสุดของ AI capex</strong> — NVDA ชี้พันธสัญญา cloud ของ hyperscaler &gt;$2.5TN (เทียบ ~$2T ก่อนหน้า) และปรับเป้าโต FY28/C27 ขึ้นเป็น +75% แม้ export controls เข้มขึ้น ข้อจำกัดหลักคือซัพพลาย ไม่ใช่อุปสงค์</li>
+<li><strong>🧠 หน่วยความจำยังตึงถึง C2028</strong> — MU ย้ำ DRAM bit supply โตระดับต่ำ 20% ต้นๆ ทั้ง C2027 และ C2028 ราคายังขึ้นเข้า CQ4 ID1 ยังเป็นเป้ากลางปี C2027 และการซื้อหุ้นคืนกลับมา 12/9</li>
+<li><strong>🔧 Semicap ไม่เห็นการเลื่อน</strong> — LRCX และ KLAC ย้ำอุปสงค์ C2027 ไม่เปลี่ยน ลูกค้ายังเร่งส่งมอบ KLAC คาด WFE ปี C2027 &gt;$200B และโตเร็วกว่า WFE แม้ Memory เพิ่มเป็น ~40% ของ mix</li>
+<li><strong>🏭 Intel: ปีลงทุนหนักและโหลด 2H</strong> — CQ1 ระมัดระวัง (PC client อาจลดอีก 15%+ Q/Q) 2H อาจเป็น &gt;55% ของรายได้ C2027 capex คาด $30-35bn FCF ติดลบต่อ ขณะที่ธุรกิจ custom โตถึง run rate ~$5B</li>
+<li><strong>⚡ พลังงานสำหรับ AI DC คือสนามแย่งส่วนแบ่งใหม่</strong> — ADI (Empower), ON (Ferric, 800V, เป้า AI DC ปี 2030 $3.0B) และ TXN ต่างเล็งการเปลี่ยนไป vertical power/IVR/800V ซึ่งรายได้มีนัยสำคัญเริ่ม 2028/29</li>
+<li><strong>🔄 วัฏจักร analog/MCU ฟื้นกว้างและราคากลับเป็นบวก</strong> — TXN, MCHP, ADI เห็น BTB &gt;1 และ lead time ยืด; ราคาปรับขึ้นเพื่อชดเชยต้นทุน ขณะที่สต็อก distributor ยังต่ำกว่าปกติ</li>
+<li><strong>💾 HDD/Foundry ยังได้อานิสงส์ AI</strong> — WDC ขาย EB ที่ไม่มีสัญญาได้ทันทีที่ราคา spot สูงกว่า LTA และราคาจะแข็งขึ้นอีก ~3-4 ไตรมาส ส่วน GFS ขาย SiGe 200mm หมดและ SiPho หมดปี 2027/2028 พร้อมเป้า net capex ~$4B ที่ลูกค้าจ่ายล่วงหน้ารองรับ &gt;1/3</li>
+<li><strong>🌐 ผลกระทบ export controls จำกัด</strong> — AMD ชี้ DC GPU เข้าจีนไม่มีนัยสำคัญใน 2Q26/3Q26 และต่อถึง CY27; QCOM ย้ำ DC $5B ปี FY27 โดยส่วน &gt;$1B ที่ไป hyperscaler จีนไม่ได้รับผลกระทบ</li>
+<li><strong>⚖️ ข้อควรระวังเรื่องผลประโยชน์ทับซ้อน</strong> — UBS เป็น market maker (รหัส 16) ของทุกบริษัทในตาราง และถือสถานะ long ≥0.5% (28a) ใน ADI, INTC, KLAC, MCHP, NVDA, ON, QCOM, TXN, WDC ส่วน LRCX/MU เป็น short ≥0.5% (28b) GFS มีความสัมพันธ์ด้านวาณิชธนกิจกับ UBS</li>
+</ol>
+<hr></div>
+</div>
+</section>
+<section class="rn-sec rn-refs" id="rn-p-refs" role="tabpanel" aria-labelledby="rn-t-refs" hidden>
+<div class="rn-col rn-wide"><div class="rn-label"><span class="rn-th">แหล่งอ้างอิง</span><span class="rn-en">References &amp; sources</span></div><ul>
+<li>UBS Global Research, <em>US Semiconductors — Equities UBS Global TMT Conference: Highlights From Day 2</em> (2 ธ.ค. 2026), <code>2-12-26_US_Semiconductors.pdf</code></li>
+</ul></div>
+</section>
+<footer class="rn-foot">
+UBS<span class="rn-sep">·</span><span class="rn-th">บทวิเคราะห์นี้จัดทำเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</span><span class="rn-en">For informational purposes only. Not investment advice.</span>
+</footer>
+<script>
+(function(){
+var root=document.documentElement,bar=document.querySelector('.rn-tabs');
+if(!bar)return;
+var tabs=[].slice.call(bar.querySelectorAll('.rn-tab')),
+    pill=bar.querySelector('.rn-pill'),
+    wrap=document.querySelector('.rn-tabwrap'),
+    anchor=document.querySelector('.rn-tabanchor'),
+    PAD=5;
+
+/* D1 — the pill is driven by MEASURED geometry, so it tracks the real label at
+   whatever face the reader's machine resolved, with no width formula to drift. */
+function movePill(){
+  var on=bar.querySelector('.rn-tab[aria-selected="true"]');
+  if(!on||!pill)return;
+  pill.style.width=on.offsetWidth+'px';
+  pill.style.transform='translateX('+(on.offsetLeft-PAD)+'px)';
+}
+/* liquid-segmented.js:scrollToIndex — smooth-CENTRE the active option, and no-op
+   when the options already fit. `scroll-behavior:smooth` is deliberately not in the
+   shell CSS (it fights the drag handler, which writes scrollLeft per pointermove),
+   so smoothness is per call. The DOM path is used, not the widths path: D1 — we
+   measure. This replaced scrollIntoView({inline:'nearest'}), which only nudged a
+   deep tab barely into view; a 13-tab bar could sit with tab 11 hard against the
+   right edge. */
+function centreTab(t){
+  /* a wheel animation still decaying would fight this smooth scrollTo — hand over. */
+  if(typeof wheelStop==='function')wheelStop();
+  if(bar.scrollWidth<=bar.clientWidth+1)return;
+  var to=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+  to=Math.max(0,Math.min(bar.scrollWidth-bar.clientWidth,to));
+  if(bar.scrollTo)bar.scrollTo({left:to,behavior:'smooth'});else bar.scrollLeft=to;
+}
+function select(id,scroll){
+  tabs.forEach(function(t){
+    var on=t.getAttribute('data-sec')===id;
+    t.setAttribute('aria-selected',on?'true':'false');
+    if(on)centreTab(t);
+  });
+  [].forEach.call(document.querySelectorAll('.rn-sec'),function(s){
+    var on=s.id==='rn-p-'+id;
+    s.classList.toggle('is-on',on);
+    if(on)s.removeAttribute('hidden');else s.setAttribute('hidden','');
+  });
+  movePill();
+  /* README §Tab switching — only pull the page UP to the bar; never shove a reader
+     who is already above it. The anchor is measured instead of the wrapper because
+     a pinned sticky element reports its pinned position, not its flow position. */
+  if(scroll!==false&&anchor){
+    var top=anchor.getBoundingClientRect().top+window.pageYOffset;
+    if(window.pageYOffset>top)window.scrollTo(0,Math.max(0,top-10));
+  }
+}
+
+/* drag-to-pan, per design/Tabbar.js:dragScroll — a move past 4px marks the gesture
+   as a drag and swallows the click that follows, so panning never switches tabs.
+
+   🔒 Deliberately NO setPointerCapture, unlike the Tabbar.js reference. Capturing
+   on the capsule retargets the whole rest of the gesture to it — measured here as
+   `pointerdown -> BUTTON.rn-tab` but `pointerup -> DIV.rn-tabs` and
+   `click -> DIV.rn-tabs` — so the per-tab click listeners never fire and EVERY tab
+   is dead to the mouse. Window-level move/up listeners give the one thing capture
+   was for (panning continues when the pointer leaves the capsule) while leaving
+   the click on the button, which also keeps jump-nav's programmatic
+   `it.el.click()` and keyboard activation on the single, normal code path. */
+var drag=null,dragged=false;
+bar.addEventListener('pointerdown',function(e){
+  drag={x:e.clientX,left:bar.scrollLeft,moved:false};dragged=false;
+  bar.classList.add('is-drag');
+});
+window.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x;
+  if(Math.abs(dx)>4)drag.moved=true;
+  bar.scrollLeft=drag.left-dx;
+});
+function endDrag(){
+  if(!drag)return;
+  bar.classList.remove('is-drag');
+  dragged=drag.moved;drag=null;
+  if(dragged)setTimeout(function(){dragged=false},0);
+}
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',endDrag);
+
+/* D20 — wheel-to-pan. D17 refused design/Tabbar.js:wheelScroll for a real reason: a
+   non-passive listener that ALWAYS preventDefaults, on a bar pinned over a long
+   article, freezes the page whenever the cursor happens to rest on it. That objection
+   is answered here rather than overridden — the event is consumed ONLY when the bar
+   can actually absorb it, so scrolling always chains back to the page:
+     · the bar does not overflow             -> not consumed
+     · already at that end of the track      -> not consumed
+   Easing runs in a rAF loop instead of writing scrollLeft straight: a notched wheel
+   delivers one ~100px jump per detent, which reads as a snap, not a scroll.
+   `scroll-behavior:smooth` deliberately stays OUT of the shell CSS (it fights the drag
+   handler, which writes scrollLeft per pointermove), so smoothness is per-gesture —
+   the same way centreTab() does it. A pointerdown cancels the animation so a drag
+   never fights a decaying wheel. */
+/* 🔒 The eased position is tracked in wPos, NOT read back from scrollLeft. Reading it
+   back never converges: as the remaining distance shrinks the per-frame step goes
+   sub-pixel, the browser rounds the write away, scrollLeft stops changing, and the
+   distance therefore never falls under the .5 exit threshold — an rAF loop that spins
+   for as long as the page is open. Measured 2026-08-31: parked at 238 of a 240 target
+   with the loop still running after 4s. */
+var wTo=null,wRaf=0,wPos=0;
+function wheelStop(){
+  if(wRaf)cancelAnimationFrame(wRaf);
+  wRaf=0;wTo=null;bar.style.scrollSnapType='';
+}
+function wheelStep(){
+  var max=bar.scrollWidth-bar.clientWidth,
+      want=Math.max(0,Math.min(max,wTo)),d=want-wPos;
+  if(Math.abs(d)<.5){wPos=want;bar.scrollLeft=want;wheelStop();return}
+  wPos+=d*.22;bar.scrollLeft=wPos;
+  wRaf=requestAnimationFrame(wheelStep);
+}
+bar.addEventListener('wheel',function(e){
+  var max=bar.scrollWidth-bar.clientWidth;
+  /* 🔒 The ONLY escape hatch: a bar whose tabs already fit has nothing to pan, so it
+     must not swallow the page's scroll. Everything else below is deliberate capture. */
+  if(max<=0)return;
+  /* deltaMode 1 = lines (some mice); 16px is the conventional line box. */
+  var k=e.deltaMode===1?16:1,
+      d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*k;
+  if(!d)return;
+  var at=wTo===null?bar.scrollLeft:wTo;
+  /* 🔒 NO end-chaining. The pointer is on the bar, so the gesture belongs to the bar,
+     even at the end of the track — user directive 2026-09-01, after seeing the chaining
+     version: "แก้ tabbar scroll แค่ใน tabbar เมื่อ mouse ชี้เท่านั้น". Scoping to "when the
+     mouse points at it" needs no code: the listener is on `bar`, and a wheel over body text
+     is not consumed (measured, and it is a fixture). */
+  e.preventDefault();
+  /* 🔒 Snap fights a programmatic scroll: with `scroll-snap-type:x` live, writing
+     scrollLeft per frame settles SHORT — measured 272px for a requested 300. An active
+     pointer drag gets this latitude from the browser for free, which is why the drag
+     handler never needed it. Suspend for the animation, restore in wheelStop(). */
+  if(wTo===null)wPos=bar.scrollLeft;   /* fresh gesture — seed from where we are */
+  bar.style.scrollSnapType='none';
+  wTo=Math.max(0,Math.min(max,at+d));
+  if(!wRaf)wRaf=requestAnimationFrame(wheelStep);
+},{passive:false});
+bar.addEventListener('pointerdown',wheelStop);
+
+tabs.forEach(function(t){
+  t.addEventListener('click',function(){
+    if(dragged)return;
+    select(t.getAttribute('data-sec'),true);
+  });
+});
+/* Keyboard: a tablist is expected to move with the arrow keys. */
+bar.addEventListener('keydown',function(e){
+  var i=tabs.indexOf(document.activeElement);
+  if(i<0)return;
+  var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:
+        e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;
+  if(j<0||j>=tabs.length)return;
+  e.preventDefault();tabs[j].focus();select(tabs[j].getAttribute('data-sec'),false);
+});
+
+/* Tab labels swap their single text node rather than stacking two spans, so
+   jump-nav keeps reading one label of one language. See the note in render(). */
+function applyLang(l){
+  tabs.forEach(function(t){
+    t.textContent=t.getAttribute(l==='en'?'data-en':'data-th')||t.textContent;
+    var full=t.getAttribute(l==='en'?'data-en-full':'data-th-full');
+    if(full)t.setAttribute('title',full);
+  });
+  publishSections(l);
+  movePill();                        /* labels changed width */
+}
+
+/* Hand the floating jump sheet this page's sections. Its auto-detect reads only
+   VISIBLE headings, which on a tabbed page is the one open panel — so without this
+   the sheet offers a single row. __jnSections is the documented override and makes
+   it a pure table of contents. */
+function publishSections(l){
+  window.__jnSections=tabs.map(function(t){
+    return {id:'rn-p-'+t.getAttribute('data-sec'),
+            label:t.getAttribute(l==='en'?'data-en':'data-th')||t.textContent};
+  });
+}
+/* Those rows are anchors that jump-nav only scrollIntoViews, and the target panel
+   is hidden until its tab is active — so switch the tab here. Delegated on
+   document because jump-nav rebuilds the rows on every open; it preventDefaults
+   but never stops propagation, so this still fires. */
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('.jn-item'):null;
+  if(!a)return;
+  var h=a.getAttribute('href')||'';
+  if(h.lastIndexOf('#rn-p-',0)!==0)return;
+  select(h.slice(6),true);
+});
+publishSections(root.getAttribute('data-lang')||'th');
+
+/* §2 language toggle — a two-option segmented control. Both options are always in
+   the DOM; the pill marks the active one and is MEASURED, exactly like the tab
+   pill (D1), so it tracks the label at whatever face the reader's machine resolved
+   rather than at the README's glyph-width formula. */
+var lang=document.getElementById('rn-lang'),
+    lopts=lang?[].slice.call(lang.querySelectorAll('.rn-lopt')):[],
+    lpill=lang?lang.querySelector('.rn-lpill'):null,
+    LPAD=4;
+function moveLangPill(){
+  var on=lang&&lang.querySelector('.rn-lopt[aria-pressed="true"]');
+  if(!on||!lpill)return;
+  lpill.style.width=on.offsetWidth+'px';
+  lpill.style.transform='translateX('+(on.offsetLeft-LPAD)+'px)';
+}
+lopts.forEach(function(o){
+  o.addEventListener('click',function(){
+    var next=o.getAttribute('data-lang-opt');
+    if(root.getAttribute('data-lang')===next)return;
+    lopts.forEach(function(x){
+      x.setAttribute('aria-pressed',x===o?'true':'false');
+    });
+    root.setAttribute('data-lang',next);
+    moveLangPill();
+    applyLang(next);
+  });
+});
+
+function remeasure(){movePill();moveLangPill();}
+window.addEventListener('resize',remeasure);
+/* Fonts settle after first paint and would leave both pills on stale geometry. */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
+remeasure();
+/* liquid-segmented.js: "call once from componentDidMount so a bar that opens on a
+   later tab isn't parked at the far left". */
+var first=bar.querySelector('.rn-tab[aria-selected="true"]');
+if(first)centreTab(first);
+})();
+</script>
+<!-- shared hub nav (article reading widget — inject_article_widgets.py) -->
+
+
+</body></html>
