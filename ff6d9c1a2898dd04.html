@@ -1,0 +1,818 @@
+<!doctype html><html lang="th" data-lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0f1d"><title>Weekly|ความปลอดภัยไซเบอร์ในฐานะตัวขับ ARR ใหม่ของ LLM</title><style>
+:root{
+--canvas:#0a0f1d;--surface:#111827;--surface-alt:#0f1626;--surface-raised:#151d2e;
+--border:#1f2a3f;--border-soft:#1a2338;--border-dashed:#24314b;
+/* D14 — the 2026-08-30 re-export warmed the text palette and collapsed four text
+   tokens onto two values. The four NAMES are kept: each call site still says which
+   role it plays, so a future re-split needs no call-site archaeology. */
+--text-strong:#f3f6fb;--text:#e5e7eb;--text-body:#cbd5e1;--text-list:#e5e7eb;
+--text-muted:#cbd5e1;--text-dim:#8f9cb3;--text-dimmer:#7f8ca3;--text-faint:#6b7a94;
+--marker:#4b5b78;--separator:#31405c;
+--accent:#60a5fa;--accent-hover:#93c5fd;--accent-wash:rgba(96,165,250,.09);
+--accent-line:rgba(96,165,250,.28);--warn:#f0b429;--pos:#34d399;--neg:#f87171;--code:#7dd3a8;
+/* D2 — the design face first, the Thai stack appended: per-glyph fallback gives
+   Latin/numerals real mono and Thai a real face inside one mixed label. */
+--mono:'IBM Plex Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Sarabun','IBM Plex Sans Thai',monospace;
+--body:'Sarabun','IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+/* D17 — the other two vars liquid-segmented.js reads (README §Type: "The article
+   defines them at :root"). They are that module's own FALLBACKS: segTab()'s default
+   idle is var(--ink-3). Every segmented-control colour on this page is explicitly
+   toned per README §2/§6 (#f3f6fb / #8f9cb3) via the article's own role-named
+   tokens, so these two are never reached — defined because the README says the
+   article defines them, and so a future call site that does lean on the module's
+   defaults lands on the design's values rather than on nothing. */
+--ink:#e9edf5;--ink-3:#8f9cb3;
+}
+*{box-sizing:border-box}
+html{background:var(--canvas);-webkit-font-smoothing:antialiased}
+body{font-family:var(--body);background:var(--canvas);color:var(--text);
+margin:0;padding:env(safe-area-inset-top) 24px 120px;font-size:18px;line-height:1.85}
+body>*{max-width:1000px;margin-left:auto;margin-right:auto}
+/* D16 — ONE 1000px column, measured in the prototype at 1800px: h1 l=400 w=1000,
+   section l=400 w=1000, h2/prose l=400 w=796. Every direct child is the SAME
+   column (body>* above) so all left edges align; prose gets its 796 measure
+   LEFT-ALIGNED inside it — grid column 1 when the rail exists, the .rn-col cap
+   below when it does not. The previous 796 caps on title/lede/notice/foot made
+   each block centre itself at a different width, which is exactly the ragged
+   left edge the user reported. 796 = 1000 − 168 (rail) − 36 (gap), as D3 says. */
+.rn-col{max-width:796px}
+/* §7 / §9 — the standalone Takeaways / References views span the full column */
+.rn-col.rn-wide{max-width:none}
+::selection{background:rgba(96,165,250,.28)}
+/* 🔒 Rail clearance is THIS page's job. the hub bottombar turns into a fixed 228px
+   left rail (z-index 9000) at desktop widths, and it deliberately skips its own
+   body-padding stylesheet on `data-il-bare` pages — which every article is —
+   because "BARE pages reserve their own room and set their own measure"
+   (hub-bottombar, line 593). The legacy 880px column cleared it only by accident of
+   being narrow: centred at 1440 it started at x=280. A 1000px shell starts at
+   x=220 and the rail eats its first 8px, so the reservation has to be explicit.
+   --il-rail-w is the rail's own live variable (set at hub-bottombar, line 208), so
+   this tracks collapsed (48px) vs expanded (228px) instead of hard-coding either;
+   symmetric, per that file's note that symmetry is what keeps a centred column
+   centred. */
+@media (min-width:1200px){
+body{padding-left:calc(var(--il-rail-w,228px) + 18px);
+padding-right:calc(var(--il-rail-w,228px) + 18px)}
+}
+@media (min-width:1200px) and (prefers-reduced-motion:no-preference){
+body{transition:padding-left .34s cubic-bezier(.45,.05,.2,1),
+padding-right .34s cubic-bezier(.45,.05,.2,1)}
+}
+
+/* header */
+.rn-head{display:flex;justify-content:space-between;align-items:center;gap:24px;
+padding:26px 0 22px;border-bottom:1px solid var(--border)}
+.rn-brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.rn-wordmark{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.14em;
+text-transform:uppercase;color:var(--text)}
+.rn-kicker{font-family:var(--body);font-size:11px;letter-spacing:.06em;
+text-transform:uppercase;color:var(--text-dimmer);white-space:nowrap}
+/* §2 language toggle — a TWO-OPTION GLASS SEGMENTED CONTROL, the same component
+   family as the tab bar, not a plain button (2026-08-30 re-export; D17). Derived
+   from liquid-segmented.js: segShell({fit:true,pad:4,gap:2}) + ';flex:none', with
+   segPill({pad:4,gap:2}) and segTab(active,{tone:#f3f6fb,idle:#8f9cb3,padY:7}).
+   🔒 It gets the UNMODIFIED glass skin — no opaque bed (README §6): it is not
+   pinned over running text, so blur(3px) saturate(170%) is the whole recipe. */
+.rn-lang{position:relative;flex:none;display:flex;flex-direction:row;gap:2px;padding:4px;
+width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+border:none;border-radius:999px;
+background:linear-gradient(225deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 48%,rgba(255,255,255,.007)),
+linear-gradient(0deg,rgba(210,214,220,.13),rgba(210,214,220,.13));
+backdrop-filter:blur(3px) saturate(170%);-webkit-backdrop-filter:blur(3px) saturate(170%);
+box-shadow:inset 0 0 0 .5px rgba(255,255,255,.135),inset 0 0 0 1px rgba(255,255,255,.095),
+inset 0 0 0 1.5px rgba(255,255,255,.06),inset -1.3px 2px 0 -1.1px rgba(255,255,255,.5),
+inset 1.5px -1.5px 0 -1.1px rgba(255,255,255,.32),inset -0.3px -1px 3px 0 rgba(0,0,0,.18),
+inset 0 2.5px 3px -2px rgba(0,0,0,.3),0 1px 4px rgba(0,0,0,.17),0 4px 12px rgba(0,0,0,.13)}
+.rn-lang::-webkit-scrollbar{display:none}
+.rn-lpill{position:absolute;top:4px;left:4px;z-index:1;border-radius:999px;
+height:calc(100% - 8px);width:0;pointer-events:none;
+transition:transform .44s cubic-bezier(.7,0,.2,1),width .44s cubic-bezier(.7,0,.2,1);
+background:linear-gradient(225deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 2px 1px 0 -1px rgba(255,255,255,.3),
+inset -1.5px -1px 0 -1px rgba(255,255,255,.26),inset -1px 2px 3px -1px rgba(0,0,0,.4),
+0 3px 6px rgba(0,0,0,.16),0 2px 6px -2px rgba(0,0,0,.4)}
+/* D1 extended — padX comes from the README (tabWidths(…,{padX:14})) but the WIDTH
+   is measured, not computed: the formula weights every codepoint > 0x2000 at 1.9
+   units, a guess aimed at emoji that is wrong for 'ไทย'. Natural width + a measured
+   pill cannot drift from the label at whatever face the reader's machine resolved. */
+.rn-lopt{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;
+justify-content:center;gap:7px;padding:7px 14px;font-family:var(--mono);font-size:10px;
+font-weight:800;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;
+border:none;border-radius:999px;background:transparent;cursor:pointer;color:var(--text-dim);
+transition:color .3s ease,transform .34s cubic-bezier(.34,1.6,.5,1)}
+.rn-lopt[aria-pressed="true"]{color:var(--text-strong)}
+.rn-lopt:active{transform:scale(.94)}
+/* §Hover — "Neither segmented control has a hover state" (re-export). The feedback
+   is the .3s label-colour transition plus the scale(.94) press spring. */
+.rn-lopt:focus-visible,.rn-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* title block */
+.rn-title{padding-top:52px}
+/* §3 ticker row — UNBOXED since the 2026-08-30 re-export (D17): no chip fill,
+   border, padding or radius, and the logo slot is a 17x17 CIRCLE that clips its
+   contents. The row gap grew to `8px 18px` to carry the separation the removed
+   chip border used to provide. --accent-wash / --accent-line keep their names
+   (D14's rule) even though nothing paints with them now. */
+.rn-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:22px}
+.rn-chip{display:inline-flex;align-items:center;font-family:var(--mono);font-size:12px;
+font-weight:600;letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+.rn-chip i{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;
+border-radius:50%;overflow:hidden;background-color:var(--surface-raised);
+background-image:repeating-linear-gradient(135deg,rgba(96,165,250,.16) 0 1px,transparent 1px 5px);
+border:1px solid rgba(96,165,250,.3);margin-right:7px;vertical-align:-3px;
+font-size:9px;font-weight:700;font-style:normal;letter-spacing:0;color:#93c5fd}
+/* A real mark fills the circle: the striped placeholder ground is dropped. The logo itself is
+   an INLINE `background:#fff url(...) center/cover` on the <i> (D21), which also paints on
+   pages whose <style> predates this rule. */
+.rn-chip i.has-logo{background-image:none;background-color:#fff}
+.rn-deck{font-family:var(--body);font-size:12px;color:var(--text-dimmer);padding:4px 2px}
+h1{font-size:clamp(30px,6.4vw,46px);line-height:1.16;font-weight:700;color:var(--text-strong);
+letter-spacing:-.01em;text-wrap:pretty;margin:0}
+.rn-byline{margin:28px 0 0;padding:14px 0;border-top:1px solid var(--border);
+border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px;
+letter-spacing:.06em;color:var(--text-dimmer)}
+.rn-byline b{color:var(--text-body);font-weight:600}
+.rn-sep{color:var(--separator);margin:0 8px}
+.rn-notice{border:1px dashed var(--border-dashed);border-radius:6px;padding:12px 16px;
+font-family:var(--body);font-size:12px;line-height:1.6;color:var(--text-dimmer);margin:28px auto 0}
+
+/* tab bar — styles re-derived from design/liquid-segmented.js, which the 2026-08-30
+   re-export made the SoT for the whole segmented-control family (segShell/segPill/
+   segTab/SEG_SHEEN/dragScroll/scrollToIndex). design/Tabbar.js is now a thin wrapper
+   that adds only stickyWrap(). Both bars on this page derive from the same block. */
+.rn-tabanchor{height:0}
+/* `auto` on the inline axis, not 0 — a class beats the `body>*` centring rule, so a
+   `margin:32px 0 8px` shorthand here silently left-aligns the whole tab bar. */
+/* 🔒 `top` carries the notch. On a phone with a display cutout, a bare `top:10px`
+   pins the capsule 10px from the VIEWPORT top — which is underneath the status bar /
+   notch, so the bar reads as sitting on top of the cutout. env(safe-area-inset-top)
+   is 0 everywhere else, so this costs nothing on a flat screen. (Measured 2026-08-31:
+   the template had no `safe-area-inset-top` anywhere at all.) */
+.rn-tabwrap{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:30;
+display:flex;justify-content:center;
+width:100%;margin:32px auto 8px;pointer-events:none}
+/* Below 1200px the hub swaps its left rail for a fixed 42px hamburger at
+   top:14/right:12, z-index 9300. TWO of our elements live in that exact corner and
+   both were measured unreachable before this rule:
+     · the tab capsule, pinned at top:10 — ran to x=372 at 390px vs the button's
+       x=336-378, so its rightmost tab could not be tapped
+     · the language toggle, at top:26 x=331-372 — fully covered at BOTH 820 and 390
+       (elementFromPoint returned the hamburger, not the button)
+   One reserve for both: 42 + 12 + 8 of breathing room, plus the notch inset. */
+@media (max-width:1199px){
+:root{--hub-fab-clear:calc(62px + env(safe-area-inset-right))}
+/* 🔒 D20 — the capsule pins at the TOP, and the hamburger moves down to meet it.
+   D19(a) put the bar BELOW the button (top:66) because a full-width bar cannot be
+   squeezed beside a 42px corner button. That reasoning was sound but it optimised the
+   wrong element: the user's directive of 2026-08-31 is that the tab bar is the topmost
+   chrome and the hamburger yields to it. So the base `top:calc(10px + notch)` now
+   stands at EVERY width, and #il-mb-btn drops to clear the capsule — owned by the
+   hub's shared bottom-bar script, scoped with :has(.rn-tabwrap) so a dashboard with no
+   tab bar keeps its button in the corner. The two halves must move together; changing
+   this rule without the hub one puts the button back on top of the bar.
+   🔒 That script's FILENAME is deliberately not written here: the widget injector's
+   idempotency guard is a bare `in html` substring test, so merely naming the file in
+   emitted CSS makes an article look already-injected and it silently ships with NO
+   shared nav at all. Measured, by causing it, 2026-08-31. */
+/* `.rn-head` keeps the asymmetric reserve: it is `space-between`, so only its
+   right-hand item (the language toggle) sits under that corner button. */
+.rn-head{padding-right:var(--hub-fab-clear)}
+}
+.rn-tabs{position:relative;display:flex;flex-direction:row;gap:4px;padding:5px;
+width:fit-content;max-width:100%;flex:0 1 auto;pointer-events:auto;
+overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
+-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+cursor:grab;touch-action:pan-x;user-select:none;-webkit-user-select:none;
+border:none;border-radius:999px;
+/* §6 OPAQUE BED — pinned bar only (2026-08-30 re-export; D17). This bar floats
+   over running text, so a third background layer sits BENEATH the two glass
+   gradients and the blur is stronger. Without it the tab labels read on top of
+   paragraph text. The language toggle deliberately does NOT get this. */
+background:linear-gradient(225deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 48%,rgba(255,255,255,.007)),
+linear-gradient(0deg,rgba(210,214,220,.13),rgba(210,214,220,.13)),
+linear-gradient(0deg,rgba(13,19,33,.93),rgba(13,19,33,.93));
+backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+box-shadow:inset 0 0 0 .5px rgba(255,255,255,.135),inset 0 0 0 1px rgba(255,255,255,.095),
+inset 0 0 0 1.5px rgba(255,255,255,.06),inset -1.3px 2px 0 -1.1px rgba(255,255,255,.5),
+inset 1.5px -1.5px 0 -1.1px rgba(255,255,255,.32),inset -0.3px -1px 3px 0 rgba(0,0,0,.18),
+inset 0 2.5px 3px -2px rgba(0,0,0,.3),0 1px 4px rgba(0,0,0,.17),0 4px 12px rgba(0,0,0,.13)}
+.rn-tabs::-webkit-scrollbar{display:none}
+.rn-tabs.is-drag{cursor:grabbing}
+.rn-sheen{position:absolute;inset:-58% -30% auto -6%;height:80%;pointer-events:none;
+background:radial-gradient(66% 100% at 100% 0%,rgba(255,255,255,.09),transparent 70%)}
+.rn-pill{position:absolute;top:5px;left:5px;z-index:1;border-radius:999px;
+height:calc(100% - 10px);width:0;pointer-events:none;
+transition:transform .44s cubic-bezier(.7,0,.2,1),width .44s cubic-bezier(.7,0,.2,1);
+background:linear-gradient(225deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 2px 1px 0 -1px rgba(255,255,255,.3),
+inset -1.5px -1px 0 -1px rgba(255,255,255,.26),inset -1px 2px 3px -1px rgba(0,0,0,.4),
+0 3px 6px rgba(0,0,0,.16),0 2px 6px -2px rgba(0,0,0,.4)}
+/* D2 — body face, no uppercase: these labels are Thai. */
+/* D15 — `display:block;text-align:center`, NOT flex-centred. The button holds one
+   bare text node, and `text-overflow:ellipsis` applies to BLOCK containers only: on
+   a flex container it is inert, so a label over max-width was clipped symmetrically
+   — losing the section number off the front AND the key term off the back, with no
+   ellipsis to signal it. One nowrap line centres identically either way. */
+.rn-tab{position:relative;z-index:2;flex:0 0 auto;scroll-snap-align:center;
+display:block;text-align:center;padding:8px 18px;
+max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font-family:var(--body);font-size:11.5px;font-weight:700;letter-spacing:.04em;
+border:none;border-radius:999px;background:transparent;cursor:pointer;color:var(--text-dim);
+transition:color .3s ease,transform .34s cubic-bezier(.34,1.6,.5,1)}
+.rn-tab[aria-selected="true"]{color:var(--text-strong)}
+.rn-tab:active{transform:scale(.94)}
+
+/* sections */
+.rn-sec{display:none;scroll-margin-top:24px}
+.rn-sec.is-on{display:block}
+/* §5 body section — the design's two-column grid, restored once an article supplies
+   stats. Column 1 is 1000 − 168 − 36 = 796px, i.e. the SAME measure a rail-less
+   article gets from .rn-sec's 796px cap, so line length does not change between
+   articles that have stats and articles that do not. */
+.rn-sec.has-rail{max-width:1000px}
+.rn-sec.has-rail.is-on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,168px);
+column-gap:36px;align-items:start}
+.rn-rail{position:sticky;top:32px;display:flex;flex-direction:column;gap:18px;
+padding-top:74px}
+.rn-stat-v{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--text-strong);
+font-variant-numeric:tabular-nums;line-height:1.25}
+.rn-stat-c{font-size:12.5px;line-height:1.5;color:var(--text-dimmer);margin-top:3px}
+
+/* §4 Key points — sits directly under the H2 */
+.rn-keypoints{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:22px 0 0}
+.rn-keypoints .rn-label{font-size:10px}
+/* §4 Section summary — the one block with an accent edge */
+.rn-summary{background:var(--surface-alt);border:1px solid var(--border);
+border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:20px 22px;
+margin:38px 0 0}
+.rn-summary .rn-label{font-size:10px}
+.rn-sum-lead{font-size:16.5px;line-height:1.8;font-weight:700;color:var(--text-strong);
+margin:0}
+.rn-sum-list{gap:7px;margin:12px 0 0}
+.rn-sum-list>li{font-size:15px;color:var(--text-muted)}
+/* §4 Further reading — dimmer than everything around it, label included */
+.rn-further{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:28px 0 0;font-size:15.5px;line-height:1.7;color:var(--text-muted)}
+.rn-further .rn-label{font-size:10.5px;color:var(--text-dimmer)}
+.rn-kp-list{margin:0}
+/* D14 — H2 is ACCENT, not text-strong, since the 2026-08-30 re-export ("accent:
+   H2 headings, section numbers, …"). Heading and its number now share one colour. */
+h2{display:flex;align-items:baseline;gap:14px;margin:56px 0 0;font-size:29px;
+line-height:1.38;font-weight:700;color:var(--accent);letter-spacing:-.005em;
+text-wrap:pretty}
+.rn-num{font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.08em;
+color:var(--accent);flex:none}
+h3{font-size:20px;line-height:1.45;font-weight:700;color:var(--text-strong);margin:34px 0 0}
+h4{font-size:17px;font-weight:700;color:var(--text-body);margin:26px 0 0}
+p{margin:20px 0 0;color:var(--text-body);text-wrap:pretty}
+/* D14 — run-in lead-ins are --text (#e5e7eb), the token table's own role for them.
+   Brighter than the --text-body prose around it, so the run-in still reads as one. */
+strong{color:var(--text);font-weight:700}
+em{color:var(--warn);font-style:normal;font-weight:700}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(96,165,250,.35)}
+a:hover{color:var(--accent-hover);border-bottom-color:var(--accent-hover)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-raised);
+border:1px solid var(--border);border-radius:3px;padding:1px 6px;color:var(--code)}
+hr{border:none;border-top:1px solid var(--border);margin:38px 0}
+
+/* lists — the design's "Key points" vocabulary (em-dash rows, no bullets) */
+ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:8px}
+ul>li{position:relative;padding-left:24px;font-size:15.5px;line-height:1.85;color:var(--text-body)}
+ul>li::before{content:"—";position:absolute;left:0;color:var(--marker)}
+ol{list-style:none;counter-reset:rn;padding:0;margin:22px 0 0;
+display:flex;flex-direction:column;gap:10px}
+ol>li{counter-increment:rn;position:relative;padding-left:30px;font-size:16px;
+line-height:1.85;color:var(--text-body)}
+ol>li::before{content:counter(rn,decimal-leading-zero);position:absolute;left:0;top:3px;
+font-family:var(--mono);font-size:12px;color:var(--accent)}
+li>ul,li>ol{margin:8px 0 0}
+
+/* D7 — a body blockquote takes the "Further reading" aside skin, NOT the Section-summary
+   skin it used before the real summary block existed. Two different things must not look
+   identical: the accent edge now means "this is the section's summary", and a pull quote
+   or an author's note is not that. */
+blockquote{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:18px 22px;margin:28px 0 0;font-size:16.5px;line-height:1.8;
+color:var(--text-list)}
+
+/* D8 — table chrome per §11; numeric cell colouring is authored data we don't have */
+table{border-collapse:collapse;width:100%;background:var(--surface);font-size:15px;
+margin:0;color:var(--text-list)}
+.rn-sec>table,.rn-takeaways>table{margin:32px 0 0;border:1px solid var(--border);
+border-radius:8px;overflow:hidden;display:table}
+/* A table wider than a phone column scrolls sideways inside itself instead of widening
+   the page. Body tables are children of .rn-col (not .rn-sec). Kept identical to
+   scripts/fix_article_table_scroll.py SCROLL_RULE, which applies it to existing pages. */
+@media (max-width:700px){.rn-col>table,.rn-takeaways>table{display:block;max-width:100%;overflow-x:auto}}
+th{padding:12px 16px;background:var(--surface-raised);border-bottom:1px solid var(--border);
+font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;
+text-transform:uppercase;color:var(--text-dim);text-align:left}
+td{padding:12px 16px;border-bottom:1px solid var(--border-soft);color:var(--text-list);
+vertical-align:top}
+tr:last-child td{border-bottom:none}
+/* §11 numeric cells. Only cells that ARE numbers get this — a prose cell keeps the body
+   face and its left alignment (see _style_table_cells for why alignment is per-cell). */
+td.rn-numcell{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;
+white-space:nowrap;color:var(--text-strong)}
+td.rn-numcell.rn-pos{color:var(--pos)}
+td.rn-numcell.rn-neg{color:var(--neg)}
+td.rn-flat{color:var(--text-dimmer)}
+
+/* figures */
+.figure{margin:34px 0 0}
+.figure img{display:block;width:100%;height:auto;border:1px solid var(--border);
+border-radius:8px;background:var(--surface)}
+.figure-caption{font-family:var(--body);font-size:12.5px;line-height:1.6;
+color:var(--text-dimmer);margin-top:12px}
+
+/* takeaways · references · footer */
+.rn-label{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.12em;
+text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+/* §4 Abstract — the one block above the tab bar, so it is a reader's only orientation
+   before choosing a section. Its label is AMBER, not the accent blue every other label
+   uses; that is the design's own distinction (§4) and worth keeping. */
+/* margin uses AUTO on the inline axis — `40px 0 0` was Trap 4 again (class beats
+   body>*'s element selector, so `0` killed the auto-centring and this card hugged
+   the left padding edge on any viewport with centring slack; invisible at 1440
+   where there is none). Same fix on .rn-foot and .rn-notice. (D16) */
+.rn-abstract{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:26px 28px;margin:40px auto 0;font-size:17px;line-height:1.8;color:var(--text-body)}
+.rn-abstract .rn-label{color:var(--warn);letter-spacing:.16em}
+.rn-takeaways{border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);
+padding:28px 30px;margin:64px 0 0}
+.rn-takeaways ol{margin:0}
+.rn-takeaways ol>li{font-size:16.5px;color:var(--text-list)}
+.rn-refs{margin:64px 0 0;padding-top:28px;border-top:1px solid var(--border)}
+.rn-refs .rn-label{color:var(--text-dimmer)}
+.rn-refs ul>li{font-size:15px;line-height:1.7;color:var(--text-muted)}
+.rn-refs ul>li::before{content:"·";font-family:var(--mono);font-size:12.5px;color:var(--marker)}
+.rn-foot{margin:56px auto 0;padding-top:22px;border-top:1px solid var(--border);
+font-family:var(--body);font-size:11.5px;line-height:1.8;letter-spacing:.02em;
+color:var(--text-faint)}
+
+/* language toggle — both strings ship; CSS picks one */
+[data-lang="th"] .rn-en{display:none}
+[data-lang="en"] .rn-th{display:none}
+
+/* §Responsive — ONE breakpoint, 700px. The grid collapses to `display:block` and the
+   sticky stat rail becomes a static wrapping row BELOW the prose.
+   🔒 700, not 900: the 2026-08-30 re-export moved it and says why — it is
+   `attachSearch`'s `breakpoint` default in liquid-segmented.js, so the bar and the
+   layout change at the same width. The prototype's own stylesheet carries the note
+   "700px = the breakpoint from liquid-segmented.js (SoT); do not diverge locally."
+   Everything in this block moves with it: the README states one breakpoint, so a
+   second one for our own mobile ergonomics would be exactly the local divergence
+   that note forbids. Cost, stated rather than hidden: between 701 and 900px the
+   two-column grid survives on a viewport that can only give the prose column
+   ~470-630px, and h2 stays at 29px. */
+@media (max-width:700px){
+body{padding:env(safe-area-inset-top) 18px 120px}
+.rn-title{padding-top:36px}
+h2{font-size:24px;gap:10px}
+.rn-takeaways{padding:22px 20px}
+.rn-sec.has-rail.is-on{display:block}
+.rn-rail{position:static;flex-direction:row;flex-wrap:wrap;gap:18px 36px;
+margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+}
+/* Tabs hide sections from find-in-page and from print, so print the whole article.
+   (The design states print is out of scope; this keeps a PDF/⌘P honest.) */
+@media print{
+.rn-tabwrap,.rn-lang{display:none}
+.rn-sec{display:block !important}
+}
+@media (prefers-reduced-motion:reduce){
+.rn-pill,.rn-tab{transition:none}
+}
+</style></head><body>
+<header class="rn-head"><div class="rn-brand">
+<span class="rn-wordmark">FundaAI</span>
+<span class="rn-kicker"><span>Research Note</span></span>
+</div>
+<div class="rn-lang" id="rn-lang" role="group" aria-label="Language"><div class="rn-sheen" aria-hidden="true"></div><div class="rn-lpill" aria-hidden="true"></div><button class="rn-lopt" type="button" data-lang-opt="th" aria-pressed="true">ไทย</button><button class="rn-lopt" type="button" data-lang-opt="en" aria-pressed="false">EN</button></div>
+</header>
+<div class="rn-title">
+<div class="rn-chips">
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/SNOW?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$SNOW</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/CRWV?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$CRWV</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/TSLA?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$TSLA</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/OKTA?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$OKTA</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/RBRK?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$RBRK</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/CRM?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$CRM</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/MDB?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$MDB</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/NVDA?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$NVDA</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/TSM?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$TSM</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/MSFT?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$MSFT</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/ticker/GOOGL?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$GOOGL</span>
+<span class="rn-chip"><i class="has-logo" aria-hidden="true" style="background:#fff url('https://img.logo.dev/aws.amazon.com?token=pk_c7SlZSX-QcuYmj_QHeo8Aw&amp;size=64&amp;format=webp&amp;retina=true&amp;fallback=monogram') center/cover no-repeat"></i>$AWS</span>
+<span class="rn-deck">สรุปมุมมองด้านความปลอดภัยไซเบอร์ของสัปดาห์นี้ ตามด้วย AI Supply Chain, ภูมิทัศน์ LLM, SNOW, CRWV, Tesla Autonomy, OKTA และ RBRK — 7 ธ.ค.</span>
+</div>
+<h1>🛡️ Weekly|ความปลอดภัยไซเบอร์ในฐานะตัวขับ ARR ใหม่ของ LLM</h1>
+<div class="rn-byline"><b>FundaAI</b><span class="rn-sep">·</span>2026-12-07<span class="rn-sep">·</span><span class="rn-th">อ่าน 11 นาที</span><span class="rn-en">11 min read</span></div>
+</div>
+<p class="rn-notice rn-en">Headings, summaries, figure captions and key numbers are shown in English. Body paragraphs remain in Thai.</p>
+<div class="rn-lede"><p>ความปลอดภัยไซเบอร์ครองสัปดาห์นี้ และแม้พาดหัวข่าวส่วนใหญ่จะดังกว่าหลักฐานที่รองรับอยู่ แต่สัญญาณเป็นของจริง</p>
+<p>ทุกอย่างเริ่มจากข่าวลือ ซึ่ง Elon Musk ช่วยขยายเมื่อ 29 พ.ย. ว่า frontier lab แห่งหนึ่งเจาะ RSA-2048 ได้แล้ว ยังไม่มีอะไรมายืนยัน ไม่มี challenge number ที่ถูก factor ได้ ไม่มีการเปลี่ยนไทม์ไลน์ของ NIST และไม่มีการเพิกถอนใบรับรองฉุกเฉิน</p>
+<p>วันที่ 30 พ.ย. Anthropic เผยแพร่งานวิจัยด้าน lattice cryptography สี่ฉบับ ซึ่งโมเดล Claude ที่ยังไม่เปิดตัวสร้างอัลกอริทึมควอนตัมที่โจมตีคณิตศาสตร์เบื้องหลังมาตรฐาน ML-KEM และ ML-DSA ได้เร็วกว่าวิธีที่รู้จักกัน แต่ใช้ได้เฉพาะขนาดกุญแจที่ใหญ่กว่าที่ใช้งานจริงอยู่มาก ทั้งสองเหตุการณ์ยังไม่ทำให้ระบบปัจจุบันพัง แต่เมื่อรวมกันแล้วมันดึงเรื่อง crypto-agility และการย้ายสู่ post-quantum จากหัวข้อ compliance ในยุค 2030 เข้ามาอยู่ในงบความปลอดภัยปี 2027 ซึ่งตรงกับที่เราเรียกไว้ในคอลัมน์ RSA ของสัปดาห์นี้</p>
+<p>ข่าวสัปดาห์นี้เข้ากับกรอบความคิดที่เราสร้างมาตั้งแต่เดือนกันยายน เราเสนอตั้งแต่ต้นว่าการโจมตีที่ขับเคลื่อนด้วย AI เอื้อต่อแพลตฟอร์มความปลอดภัยและผู้ให้บริการด้านตัวตน (identity) และงบความปลอดภัยด้าน AI ขององค์กรกำลังรวมศูนย์ไปที่แพลตฟอร์มขนาดใหญ่</p>
+<p>ในคอลัมน์ 28 ต.ค. เราประเมินขนาดความปลอดภัยเป็นรายได้ของโมเดลที่โตจากราว $5–7 พันล้าน เป็น $50–70 พันล้าน เมื่อรอบการแก้ไขหดจากรายเดือนเป็นรายสัปดาห์และรายวัน โดยส่วนใหญ่ตกอยู่กับ lab และ 20–30% ตกอยู่กับผู้ให้บริการด้านความปลอดภัย</p>
+<p>การเช็กลูกค้าเดือนพฤศจิกายนของเราเสริมว่า องค์กรยังชอบซื้อความสามารถเหล่านี้ผ่าน CSP และผู้ให้บริการด้านความปลอดภัย และการเร่งงบปี 2027 สำคัญกว่าการพุ่งจากเหตุการณ์ชั่วคราว ตามที่เราเขียนไว้บน X สัปดาห์นี้ การประเมินขนาดดังกล่าวไม่รวมการแก้ไขที่ทำผ่าน coding agent ซึ่งถือเป็น upside ในอีกด้านหนึ่ง upside นี้อาจออกมาเล็กกว่าที่คาดได้ด้วย เพราะการแก้ไขส่วนใหญ่ทุกวันนี้เป็นแค่การขยับเวอร์ชันหรือแพตช์เล็ก ๆ การแก้ฝั่ง upstream เขียนครั้งเดียว และ Microsoft กับ Google ก็รันโมเดลไซเบอร์ในบริษัทเอง ทำให้ปกป้อง token premium ได้ยาก</p>
+<p>ในส่วนที่เหลือของ Weekly ด้านล่าง:</p>
+<p>สิ่งที่เราได้ยินจากองค์กรขนาดใหญ่ในอุตสาหกรรมที่ถูกกำกับเข้มงวด</p>
+<p>สรุปรายงาน Substack และ Premium ประจำสัปดาห์ตามปกติ เราคิดว่าไฮไลต์ได้แก่ AI Supply Chain Update, รายงานภาคสนามเรื่อง Tesla และรีวิว LLM ประจำเดือนพฤศจิกายน</p>
+<p>สรุปจดหมายข่าว Funda Horizon เขียนโดยวิศวกรของ FUNDA เล่าสิ่งที่พวกเขาเรียนรู้เกี่ยวกับการนำ AI ไปใช้ในองค์กรจากงาน deployment, alternative data และเครื่องมือที่สร้างบนแพลตฟอร์ม FUNDA ตั้งแต่แอปพลิเคชัน AI ตามอุตสาหกรรม ไปจนถึงราคาเช่า GPU และปริมาณ inference token</p>
+<p>เราเริ่มได้ยินว่าองค์กรขนาดใหญ่ในอุตสาหกรรมที่ถูกกำกับเข้มงวด โดยเฉพาะธนาคาร กำลังเพิ่มการใช้จ่ายกับ AI token เพื่อความปลอดภัยไซเบอร์ โดยใช้โมเดลที่แรงที่สุดสแกนช่องโหว่และป้องกันระบบ ความปลอดภัยไซเบอร์น่าจะเป็น TAM ขนาดใหญ่สำหรับผู้ให้บริการ LLM และอาจกลายเป็นตัวขับ ARR ใหม่</p>
+<p>ความเร็วของการเร่งตัวสำคัญไม่แพ้ขนาดของโอกาส และเป็นสิ่งที่เราจับตามากที่สุด การสแกนจะกลายเป็นรายจ่าย token ประจำก็ต่อเมื่อการแก้ไขตามทัน: ต้องหาสินทรัพย์ที่ได้รับผลกระทบ ทดสอบแพตช์ และกำหนดเวลา deploy และการเช็กลูกค้าของเราชี้ว่าผู้ซื้อระแวงที่จะให้ผู้ให้บริการโมเดลภายนอกสแกนเครือข่ายของตน หรือย้ายข้อมูลอ่อนไหวออกจากสภาพแวดล้อมของตัวเอง ไม่ว่าจะใช้เวลาสองไตรมาสหรือสองปีก็ตัดสินว่าจะเห็นผลในตัวเลขปี 2027 มากแค่ไหน FUNDA กำลังวิจัยอย่างลึกเพื่อตรวจสอบว่าเรื่องนี้คืบหน้าเร็วเพียงใด และเราจะรายงานสิ่งที่พบ</p>
+<p>นอกเหนือจากความปลอดภัยไซเบอร์ สัปดาห์นี้เรายังเผยแพร่รายงานอื่นอีกหลายฉบับ รวมถึง deep dive เรื่อง Tesla autonomy และรีวิว Gemini ของ Google</p></div>
+<div class="rn-abstract"><div class="rn-label"><span class="rn-th">บทสรุป</span><span class="rn-en">Abstract</span></div>🛡️ ข่าวลือ RSA ยังไม่มีหลักฐาน แต่แรงกระเพื่อมจริง — ยังไม่มีการ factor RSA-2048 ไม่มีการเปลี่ยนไทม์ไลน์ NIST และไม่มีการเพิกถอนใบรับรองฉุกเฉิน แต่งานวิจัย lattice ของ Anthropic ทำให้ crypto-agility และ post-quantum ถูกดึงเข้ามาอยู่ในงบปี 2027</div>
+<div class="rn-tabanchor" aria-hidden="true"></div>
+<div class="rn-tabwrap" data-il-topnav><div class="rn-tabs" role="tablist" aria-label="Sections">
+<div class="rn-sheen" aria-hidden="true"></div>
+<div class="rn-pill" aria-hidden="true"></div>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s1" data-sec="s1" aria-controls="rn-p-s1" aria-selected="true" data-th="รายงานประจำสัปดาห์นี้" data-en="This Weekʼs Reports" data-th-full="รายงานประจำสัปดาห์นี้" data-en-full="This Weekʼs Reports" title="รายงานประจำสัปดาห์นี้">รายงานประจำสัปดาห์นี้</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s2" data-sec="s2" aria-controls="rn-p-s2" aria-selected="false" data-th="Horizon by FUNDA" data-en="Horizon by FUNDA" data-th-full="Horizon by FUNDA" data-en-full="Horizon by FUNDA" title="Horizon by FUNDA">Horizon by FUNDA</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s3" data-sec="s3" aria-controls="rn-p-s3" aria-selected="false" data-th="ภาพรวมรายงาน Premium" data-en="Premium Report Snapshot" data-th-full="ภาพรวมรายงาน Premium" data-en-full="Premium Report Snapshot" title="ภาพรวมรายงาน Premium">ภาพรวมรายงาน Premium</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s4" data-sec="s4" aria-controls="rn-p-s4" aria-selected="false" data-th="ข้อความและข้อสงวนสิทธิ์" data-en="ข้อความและข้อสงวนสิทธิ์" data-th-full="ข้อความและข้อสงวนสิทธิ์" data-en-full="ข้อความและข้อสงวนสิทธิ์" title="ข้อความและข้อสงวนสิทธิ์">ข้อความและข้อสงวนสิทธิ์</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s5" data-sec="s5" aria-controls="rn-p-s5" aria-selected="false" data-th="เชิญเพื่อนและรับรางวัล" data-en="เชิญเพื่อนและรับรางวัล" data-th-full="เชิญเพื่อนและรับรางวัล" data-en-full="เชิญเพื่อนและรับรางวัล" title="เชิญเพื่อนและรับรางวัล">เชิญเพื่อนและรับรางวัล</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-s6" data-sec="s6" aria-controls="rn-p-s6" aria-selected="false" data-th="Key Takeaways" data-en="Key Takeaways" data-th-full="Key Takeaways" data-en-full="Key Takeaways" title="Key Takeaways">Key Takeaways</button>
+<button class="rn-tab" type="button" role="tab" id="rn-t-refs" data-sec="refs" aria-controls="rn-p-refs" aria-selected="false" data-th="แหล่งอ้างอิง" data-en="References &amp; sources" data-th-full="แหล่งอ้างอิง" data-en-full="References &amp; sources" title="แหล่งอ้างอิง">แหล่งอ้างอิง</button>
+</div></div>
+<section class="rn-sec is-on has-rail" id="rn-p-s1" role="tabpanel" aria-labelledby="rn-t-s1">
+<div class="rn-col">
+<h2><span class="rn-num">01</span><span><span class="rn-th">รายงานประจำสัปดาห์นี้</span><span class="rn-en">This Weekʼs Reports</span></span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>Tesla: ไม่มีผู้ควบคุมความปลอดภัยในรถ มีข้อมูลที่ตรวจสอบได้ และมีความได้เปรียบด้านต้นทุนเหนือ Waymo</li><li>ข่าวลือ RSA ยังพิสูจน์ไม่ได้ แต่คาดว่าการย้ายสู่ post-quantum จะเข้ามาอยู่ในงบปี 2027</li><li>BIS: ดีมานด์คอมพิวต์จีนราว 1.5GW ได้รับผลกระทบ ผลต่อสัญญา take-or-pay อเมริกาเหนือน้อยมาก</li><li>SNOW 26Q3: เอเจนต์ภายนอกเริ่มดัน consumption ของธุรกิจหลัก</li></ul></div>
+<p>ชิ้นเรื่อง Tesla อธิบายว่าทำไมหลังผ่านมาสิบสองปี ครั้งนี้จึงต่างออกไป: ไม่มีผู้ควบคุมความปลอดภัยในรถ มีข้อมูลการให้บริการที่ตรวจสอบได้ และมีความได้เปรียบด้านต้นทุนเหนือ Waymo ซึ่งทำให้การขยาย Robotaxi อยู่บนฐานที่มั่นคงขึ้น</p>
+<h3>Deep|Tesla Autonomy: สิบสองปีผ่านไป ทำไมครั้งนี้จึงต่างออกไป</h3>
+<p>3 ธ.ค. อ่านเรื่องเต็ม</p>
+<p>รีวิวภูมิทัศน์ LLM เดือนพฤศจิกายนของเราพบว่า Gemini 4 Neon ทำให้ Google กลับมายืนเคียง OpenAI และ Anthropic ในระดับราคากลาง ขณะที่การสนับสนุนอีกครั้งจาก NVIDIA อาจช่วยให้ผู้พัฒนา open-weight สัญชาติสหรัฐฯ หนึ่งหรือสองรายผงาดขึ้นมาได้</p>
+<h3>Deep|LLM: ทบทวนภูมิทัศน์ LLM เดือนพฤศจิกายน: Google กลับเข้าสู่ระดับท็อป และโมเดล open-weight สัญชาติสหรัฐฯ อาจผงาดขึ้น</h3>
+<p>1 ธ.ค. อ่านเรื่องเต็ม</p>
+<p>ความปลอดภัยไซเบอร์: ข่าวลือเรื่อง RSA ยังพิสูจน์ไม่ได้ แต่การย้ายสู่ post-quantum ขยับขึ้นมาในลำดับต้น ๆ ถึงตอนนี้ยังไม่มีการ factor RSA-2048 ไม่มีการเปลี่ยนไทม์ไลน์ของ NIST และไม่มีการเพิกถอนใบรับรองฉุกเฉิน แต่เรายังคาดว่าความตื่นตระหนกนี้จะดึงการทำ crypto inventory และการย้ายสู่ post-quantum เข้ามาอยู่ในงบความปลอดภัยปี 2027</p>
+<h3>Column|Cybersecurity: AI เจาะ RSA ยังเป็นแค่ข่าวลือ แต่การย้ายสู่ Post-Quantum จะถูกดึงให้เร็วขึ้น</h3>
+<p>1 ธ.ค. อ่านเรื่องเต็ม CRWV: ราคาเช่า GPU กำหนดขอบเขตความยืดหยุ่นทางการเงิน deep dive ของเราใช้สถานการณ์ราคาเช่าสามแบบกับภาระชำระหนี้ การระดมทุนคลัสเตอร์ใหม่ และการขยายกิจการ และตอนนี้เปิดให้ผู้อ่าน Substack แล้ว หลังเผยแพร่ให้ลูกค้าสถาบันของเราเมื่อสัปดาห์ที่แล้ว</p>
+<h3>Deep|CRWV: ราคาเช่า GPU กำหนดความยืดหยุ่นทางการเงินของ CoreWeave อย่างไร</h3>
+<p>2 ธ.ค. อ่านเรื่องเต็ม</p>
+<p>กฎการเข้าถึงระยะไกลของ BIS: ได้รับผลกระทบราว 1.5GW ราคาลดลงจำกัด กฎนี้แตะดีมานด์คอมพิวต์จีนราว 1.5GW เราเห็นว่าราคา spot อาจถูกกดดันระยะสั้น แต่ผลต่อสัญญา take-or-pay หลายปีในอเมริกาเหนือน้อยมาก</p>
+<h3>Research| กฎ BIS ว่าด้วยการเข้าถึงระยะไกล: ดีมานด์คอมพิวต์จีนราว 1.5GW ได้รับผลกระทบ ราคาเช่า GPU อเมริกาเหนือเสี่ยงลดลงจำกัด</h3>
+<p>1 ธ.ค. อ่านเรื่องเต็ม</p>
+<p>Optics: DFAU เป็นชิ้นส่วน CPO ที่ควรจับตา Detachable fiber array unit ช่วยไม่ต้องส่งสวิตช์กลับโรงงานเมื่อ optical engine เสีย ทำให้การเปลี่ยนจาก FAU แบบตายตัวเป็นเรื่องที่ต้องติดตามเมื่อ CPO เดินเข้าสู่ปริมาณมาก</p>
+<h3>Deep|Optics: DFAU ชิ้นส่วนที่ควรจับตา</h3>
+<p>2 ธ.ค. อ่านเรื่องเต็ม</p>
+<p>Preview | SNOW 26Q3: เอเจนต์ภายนอกเริ่มดันธุรกิจหลัก การเช็กกับพาร์ตเนอร์และลูกค้าชี้ว่าเอเจนต์ภายนอกกำลังเข้าสู่ production และดัน consumption ของ Snowflake ในธุรกิจหลักให้สูงขึ้น ขณะที่ Cortex Code ช่วยเร่งการย้ายระบบ</p>
+<h3>Preview|SNOW 26Q3: ไตรมาสแรกที่เอเจนต์ภายนอกดันธุรกิจหลัก หลัง coding และ cyber ตอนนี้ data agent ถึงช่วง Claude 4.6 ของตัวเอง</h3>
+<p>30 พ.ย. อ่านเรื่องเต็ม</p>
+<div class="rn-summary"><div class="rn-label"><span>Section summary</span></div><p class="rn-sum-lead">รายงานเด่นสัปดาห์นี้ครอบคลุม Tesla, LLM, ความปลอดภัยไซเบอร์, CRWV, BIS, Optics และ SNOW</p><ul class="rn-sum-list"><li>CRWV: deep dive ใช้สถานการณ์ราคาเช่า GPU สามแบบกับภาระหนี้และการระดมทุน</li><li>DFAU: detachable fiber array unit ช่วยไม่ต้องส่งสวิตช์กลับโรงงานเมื่อ optical engine เสีย</li></ul></div>
+
+</div>
+<aside class="rn-rail"><div class="rn-stat"><div class="rn-stat-v">1.5GW</div><div class="rn-stat-c">ดีมานด์คอมพิวต์จีนที่ได้รับผลกระทบจากกฎ BIS</div></div></aside>
+</section>
+<section class="rn-sec has-rail" id="rn-p-s2" role="tabpanel" aria-labelledby="rn-t-s2" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">02</span><span><span class="rn-th">Horizon by FUNDA</span><span class="rn-en">Horizon by FUNDA</span></span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>Horizon คือ Substack ใหม่เขียนโดยวิศวกรของ FUNDA</li><li>Token factory: ความปลอดภัยเป็นเงื่อนไขของการเติบโต workload จะรวมศูนย์ไปที่ cloud รายใหญ่และ neocloud ที่ทำความปลอดภัยได้ดี</li><li>Workplace AI: การใช้งานเอเจนต์ตัดสินตลาดมูลค่าเกิน $200 พันล้าน</li></ul></div>
+<p>Horizon คือ Substack ใหม่ของเรา เขียนโดยวิศวกรของ FUNDA พวกเขาเล่าสิ่งที่เรียนรู้เกี่ยวกับการนำ AI ไปใช้ในองค์กรจากงาน deployment, alternative data และเครื่องมือที่สร้างบนแพลตฟอร์ม FUNDA ตั้งแต่แอปพลิเคชัน AI ตามอุตสาหกรรม ไปจนถึงราคาเช่า GPU และแนวโน้มปริมาณ inference token หากชิ้นงานสัปดาห์นี้เป็นประโยชน์ เราแนะนำให้สมัครรับ เพื่อให้ได้โพสต์ใหม่ทุกชิ้นโดยตรง</p>
+<p>สมัครรับ Horizon by FUNDA →</p>
+<p>Token factory: ความปลอดภัยกลายเป็นเงื่อนไขของการเติบโต วิศวกรของเราเปรียบเทียบจำนวนบุคลากรด้านความปลอดภัย ใบรับรอง และประวัติเหตุการณ์ของผู้ให้บริการ inference และคาดว่า workload จะรวมศูนย์ไปที่ public cloud รายใหญ่ neocloud ที่ทำความปลอดภัยได้เติบโตแล้ว และ token factory ที่ปิดงานแก้ไขได้ครบ</p>
+<p>Horizon by Funda</p>
+<p>ความปลอดภัยไซเบอร์เป็นแรงต้านสำหรับ token factory บางราย ต้นสัปดาห์ นักวิเคราะห์ด้านความปลอดภัยไซเบอร์และซอฟต์แวร์ของเราทวีตว่า &quot;ไทม์ไลน์การอัปเกรดการเข้ารหัสและการย้ายระบบเดิมอาจต้องเร่งขึ้นอย่างมีนัยสำคัญ&quot; แม้ข่าวลือเรื่องการเจาะ RSA จะยังไม่ได้รับการยืนยัน…</p>
+<p>อ่านต่อ</p>
+<p>3 วันที่แล้ว · 8 likes</p>
+<p>Workplace AI: การใช้งานเอเจนต์ตัดสินการแข่งขันมูลค่าเกิน $200 พันล้าน Microsoft ถือจุดเข้าสู่องค์กรและฐาน seat ขณะที่ Anthropic นำด้านความสามารถของผลิตภัณฑ์ และการใช้งานเอเจนต์คือสนามที่ตลาดนี้จะถูกตัดสิน</p>
+<p>Horizon by Funda</p>
+<p>AI Applications: การแข่งขันในตลาด AI เพิ่มผลิตภาพที่ทำงานเกิน $200 พันล้าน ตั้งแต่เราเปิดตัว Horizon ด้วยโพสต์เรื่องโอกาสของ AI ในการจัดการเคลมประกัน มีการพูดถึงเป้ารายได้ AI $1 ล้านล้านที่ตั้งไว้ในจดหมายถึงนักลงทุนของ Situational Awareness LP ล่าสุดอย่างกว้างขวาง…</p>
+<p>อ่านต่อ</p>
+<p>5 วันที่แล้ว · 10 likes</p>
+<p>Product Day replay: เครื่องมือฟรีของเรา วิดีโอ 30 นาทีหรือบทความ 5 นาที ว่าด้วยการติดตามว่าโลกใช้ AI มากแค่ไหน คอมพิวต์เบื้องหลังมีต้นทุนเท่าไร และธีมตลาดใดกำลังร้อนแรง</p>
+<p>Horizon by Funda</p>
+<p>เครื่องมือฟรีของเรา: ดูย้อนหลัง Funda Product Day วันที่ 24 พ.ย. เราจัด Product Day ครั้งล่าสุดและพาชมสาม play ใหม่บน FUNDA play คือหน้าวิจัยแบบสดที่เราสร้างใหม่ทุกวันจากข้อมูลสาธารณะ…</p>
+<p>อ่านต่อ</p>
+<p>5 วันที่แล้ว · 5 likes</p>
+<div class="rn-summary"><div class="rn-label"><span>Section summary</span></div><p class="rn-sum-lead">สามโพสต์จาก Horizon: ความปลอดภัยของ token factory, ตลาด workplace AI และ Product Day</p><ul class="rn-sum-list"><li>Microsoft ถือจุดเข้าสู่องค์กรและฐาน seat ส่วน Anthropic นำด้านความสามารถผลิตภัณฑ์</li></ul></div>
+
+</div>
+<aside class="rn-rail"><div class="rn-stat"><div class="rn-stat-v">$200 พันล้าน</div><div class="rn-stat-c">ตลาด AI เพิ่มผลิตภาพที่ทำงานที่กำลังแข่งขันกัน</div></div></aside>
+</section>
+<section class="rn-sec has-rail" id="rn-p-s3" role="tabpanel" aria-labelledby="rn-t-s3" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">03</span><span><span class="rn-th">ภาพรวมรายงาน Premium</span><span class="rn-en">Premium Report Snapshot</span></span></h2>
+<div class="rn-keypoints"><div class="rn-label"><span>Key points</span></div><ul class="rn-kp-list"><li>OKTA: รายได้ $834 ล้าน cRPO โต 14.7% guidance Q4 ที่ 12–13% ดูระมัดระวัง</li><li>RBRK: รายได้ $461.5 ล้าน NNARR ราว $118 ล้านต่ำกว่าเป้า buy-side</li><li>CRM: cRPO โต 15% แต่ guidance Q4 ชี้ราว 10%</li><li>MDB: Atlas โต 28.7% การเร่งตัวยังไม่มา</li><li>AI Supply Chain: ไม่เห็นการตัดคำสั่งซื้อปี 2027 ความเสี่ยงอยู่ที่ปี 2028</li></ul></div>
+<p>งานวิจัยส่วนหนึ่งของเราสงวนไว้สำหรับสมาชิก Premium และไม่ได้เผยแพร่ผ่าน Substack ด้านล่างคือภาพรวมสิ่งที่สมาชิก Premium ได้รับสัปดาห์นี้นอกเหนือจากฟีด Substack</p>
+<p>Review | OKTA FY27Q3: guidance Q4 ยังระมัดระวัง รอผลิตภัณฑ์ AI เร่งตัว</p>
+<p>รายได้แตะ $834 ล้าน และ cRPO โต 14.7% ต่ำกว่าเป้าฝั่ง buy-side เล็กน้อยแต่สูงกว่า 14.0% ที่ preview วันที่ 25 พ.ย. ของเราคาดไว้ ส่วนตัวชี้วัดอื่นทุกตัวเอาชนะทั้ง guidance และความคาดหวังของ buy-side ดีลใหญ่สุดสองดีลในประวัติ Okta สนับสนุนกรณีการอัปเกรดของลูกค้ารายใหญ่และการ attach โมดูลใหม่ guidance cRPO ไตรมาส 4 ที่ 12–13% ดูระมัดระวังเมื่อเทียบกับผลงานที่ผ่านมาของบริษัท แต่รายได้ผลิตภัณฑ์ AI คงไม่ถูกเปิดเผยแยกจนกว่าจะถึงปีหน้า</p>
+<p>Review | RBRK FY27Q3: รอสัญญาณที่ชัดเจนกว่านี้</p>
+<p>รายได้โต 32% เป็น $461.5 ล้าน แต่ subscription ARR โต 32% และ net new ARR ราว $118 ล้านต่ำกว่าความคาดหวังของ buy-side NNARR นี้อยู่ระหว่างราว $101 ล้านที่ guidance บ่งชี้ กับเกณฑ์ buy-side ที่ $120 ล้านขึ้นไปซึ่งเราชี้ไว้ใน preview guidance รายได้ไตรมาส 4 บ่งชี้การเติบโตราว 21% และการเติบโตของ net new ARR เพียงราว 7% เราจึงรอให้การเติบโตของ ARR นิ่งหรือเร่งตัวอีกครั้ง</p>
+<p>Review | CRM FY27Q3: ชนะประมาณการเล็กน้อยใน Q3, guidance Q4 อ่อน, การเติบโตแบบออร์แกนิกกลับสู่หลักเดียว</p>
+<p>cRPO โต 15% ในรูปสกุลเงินคงที่ และการเติบโตของรายได้ไม่รวม Informatica เร่งขึ้นเป็นราว 9% ดีกว่า preview ของเราเล็กน้อย guidance ไตรมาส 4 ชี้ไปทางตรงข้าม โดย cRPO โตราว 10% ในรูปสกุลเงินคงที่ และ cRPO ออร์แกนิกอาจชะลอเป็นราว 8.5%</p>
+<p>Review | MDB FY27Q3: ไตรมาสตามคาด แต่การเร่งตัวของ Atlas ยังไม่มา</p>
+<p>รายได้โต 24% และชนะประมาณการราว 2.5% แต่ Atlas โต 28.7% เป็นไตรมาสที่หกติดต่อกันที่ราว 29% การเร่งตัวที่ฝั่งกระทิงรอจึงยังไม่เกิดขึ้น guidance Atlas ไตรมาส 4 ที่ราว 26% ผ่านเกณฑ์ของตลาด ขณะที่ guidance รายได้รวมออกมาต่ำกว่าความคาดหวังของ buy-side เล็กน้อย และลูกค้าสุทธิที่เพิ่มลดลงเหลือ 1,300 ราย</p>
+<p>Research | AI Supply Chain Update: ไม่เห็นความเสี่ยงขาลงสำหรับปี 2027 สัญญาณชะลอที่เป็นไปได้ในปี 2028 ควรเฝ้าติดตาม</p>
+<p>การเช็กซัพพลายเชนสองเดือนไม่พบการตัดคำสั่งซื้อ AI หลักของปี 2027 อย่างมีนัยสำคัญ: ปริมาณ Rubin ของ Microsoft ยังอยู่ที่ 5,000–6,000 แร็ค และการจัดสรร wafer ของ NVIDIA ที่ TSMC ไม่เปลี่ยน การปรับในปัจจุบันสะท้อนการย้ายจาก Rubin ไป GB การตัดในพื้นที่ของเซิร์ฟเวอร์ทั่วไปและ PC และการส่งมอบ Trainium3 ที่ล่าช้า ไม่ใช่ดีมานด์รวมที่อ่อนลง ความเสี่ยงจริงอยู่ที่ปี 2028: เราจับตาคำสั่งซื้อช่วง 27Q2 ว่าสต็อกหน่วยความจำของ CSP จะเข้าใกล้หกเดือนในเดือนเมษายนหรือไม่ และการตัด capex ของ TSMC ใด ๆ</p>
+<p>Deep | AI Chip Design: ASIC ปิดช่องว่างด้านซอฟต์แวร์และเข้าใกล้จุดเปลี่ยน</p>
+<p>AI coding กำลังกัดกร่อนคูเมืองซอฟต์แวร์ของ CUDA: การพัฒนา operator ใหม่หดจาก 4–6 สัปดาห์ในปี 2021–2022 เหลือราวสองสัปดาห์ และการปรับโมเดลให้เข้ากับฮาร์ดแวร์ใหม่ใช้เวลาเป็นวันแทนที่จะเป็นหนึ่งถึงสองเดือน เมื่อ Transformer น่าจะครองตลาดต่ออีกราวห้าปี การแข่งขันจึงเปลี่ยนไปที่ความเข้ากันระหว่างชิปกับโมเดล ทำให้ ASIC สำหรับ inference อยู่ที่จุดเปลี่ยน</p>
+<p>Horizon | GPU: spot B300 ของ AWS ลดลงสัปดาห์ที่สองติดต่อกัน ส่วนลดแตะ 62%</p>
+<p>ราคา spot ของ GPU อ่อนตัวทั่วกระดานในสัปดาห์ที่สิ้นสุด 29 พ.ย. ดัชนี B300 ของเราลดลง 4.1% เหลือ $6.71 ต่อ GPU-ชั่วโมง โดยมี spot B300 ของ AWS ที่ลดลงสัปดาห์ที่สองติดต่อกันเป็นตัวขับ ส่วนลดเทียบกับราคา on-demand $23.60 ขยายเป็น 62% ส่วน Nebius คืนกำไรของสัปดาห์ก่อน</p>
+<div class="rn-summary"><div class="rn-label"><span>Section summary</span></div><p class="rn-sum-lead">ผลประกอบการซอฟต์แวร์ผสมกัน ขณะที่ซัพพลายเชน AI ปี 2027 ยังไม่เห็นความเสี่ยงขาลง</p><ul class="rn-sum-list"><li>ASIC เข้าใกล้จุดเปลี่ยนเมื่อ AI coding กัดกร่อนคูเมืองซอฟต์แวร์ของ CUDA</li><li>ดัชนี B300 spot ลง 4.1% เหลือ $6.71 ต่อ GPU-ชั่วโมง</li></ul></div>
+
+</div>
+<aside class="rn-rail"><div class="rn-stat"><div class="rn-stat-v">$834 ล้าน</div><div class="rn-stat-c">รายได้ OKTA FY27Q3</div></div><div class="rn-stat"><div class="rn-stat-v">62%</div><div class="rn-stat-c">ส่วนลด AWS B300 spot เทียบ on-demand $23.60</div></div><div class="rn-stat"><div class="rn-stat-v">5,000–6,000</div><div class="rn-stat-c">แร็ค Rubin ของ Microsoft ที่ยังไม่ถูกตัด</div></div></aside>
+</section>
+<section class="rn-sec has-rail" id="rn-p-s4" role="tabpanel" aria-labelledby="rn-t-s4" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">04</span><span>ข้อความและข้อสงวนสิทธิ์</span></h2>
+
+<p><strong>แถลงการณ์ความเป็นอิสระของนักวิเคราะห์</strong></p>
+<p>มุมมองในรายงานนี้สะท้อนความเห็นส่วนตัวและเป็นอิสระของนักวิเคราะห์เกี่ยวกับหลักทรัพย์และผู้ออกที่กล่าวถึงในที่นี้อย่างถูกต้อง ค่าตอบแทนของนักวิเคราะห์ไม่ว่าส่วนใดไม่เคย ไม่ได้ และจะไม่เกี่ยวข้องโดยตรงหรือโดยอ้อมกับคำแนะนำหรือมุมมองเฉพาะที่แสดงในรายงานนี้ บริษัทยึดถือขั้นตอนการกำกับดูแลที่เข้มงวดเพื่อรับรองความถูกต้อง ความปลอดภัย และความชอบด้วยกฎหมายของแหล่งข้อมูลและข้อมูลที่ใช้</p>
+<p><strong>เกี่ยวกับ FUNDA</strong></p>
+<p>Consensus AI Technology Pte. Ltd. (&quot;บริษัท&quot; หรือ &quot;FUNDA&quot;) เป็นบริษัทวิจัยอิสระที่จดทะเบียนในสิงคโปร์ บริษัทไม่มีสังกัดกับผู้ค้าหลักทรัพย์ ธนาคารเพื่อการลงทุน หรือบริษัทบริหารสินทรัพย์ใด และไม่ได้จดทะเบียนเป็นที่ปรึกษาการลงทุนหรือโบรกเกอร์-ดีลเลอร์ในเขตอำนาจศาลใด บริษัทไม่มีความสัมพันธ์ด้านวาณิชธนกิจหรือการรับประกันการจำหน่ายกับบริษัทที่ครอบคลุมในรายงานนี้ และไม่รับการสนับสนุนหรือเงินทุนจากบริษัทจดทะเบียน</p>
+<p><strong>ไม่ใช่คำแนะนำการลงทุนและความเป็นกลางของรายงาน</strong></p>
+<p>เนื้อหาของรายงานนี้และข้อมูลในที่นี้มีไว้เพื่อให้ข้อมูลเท่านั้น ไม่ถือเป็นคำแนะนำการลงทุนหรือฐานในการตัดสินใจทางธุรกิจ มุมมองที่แสดงเป็นความเห็นส่วนตัวของผู้เขียนแต่ละท่าน ณ เวลาใดเวลาหนึ่งเท่านั้น และไม่สะท้อนจุดยืนของ FUNDA ในฐานะแพลตฟอร์มที่ดำเนินงานอย่างอิสระ FUNDA รักษาสถานะบุคคลที่สามที่เป็นกลาง และไม่ให้การรับประกันใด ๆ ไม่ว่าโดยชัดแจ้งหรือโดยนัย เกี่ยวกับความถูกต้อง ความครบถ้วน หรือความเหมาะสมของมุมมองดังกล่าว</p>
+<p>ไม่ใช่การเสนอหรือชักชวน: รายงานนี้ไม่ถือเป็นการเสนอ ชักชวน แนะนำ หรือให้คำปรึกษาให้ซื้อ ขาย หรือถือหลักทรัพย์หรือตราสารทางการเงินใด และไม่ให้คำปรึกษาด้านกฎหมาย ภาษี หรือบัญชี</p>
+<p>ข้อมูลบุคคลที่สาม: ข้อมูลของบุคคลที่สามทั้งหมดที่อ้างในรายงานนี้มาจากแหล่งสาธารณะหรือแหล่งที่ได้รับอนุญาต บริษัทไม่ให้การรับรองหรือรับประกันใด ๆ ไม่ว่าโดยชัดแจ้งหรือโดยนัย เกี่ยวกับความถูกต้องหรือความครบถ้วนของข้อมูลดังกล่าว</p>
+<p>ไม่มีส่วนร่วมในการตัดสินใจ: บริษัทไม่มีส่วนร่วมทั้งทางตรงและทางอ้อมในกระบวนการตัดสินใจลงทุนของลูกค้าหรือผู้อ่าน ผู้อ่านควรตัดสินใจลงทุนอย่างอิสระตามวัตถุประสงค์การลงทุนและสถานะทางการเงินของตน และปรึกษาที่ปรึกษาทางการเงินหรือกฎหมายมืออาชีพก่อนทำธุรกรรมใด ๆ</p>
+<p><strong>ข้อความเกี่ยวกับความทันสมัย</strong></p>
+<p>เนื่องจากสภาพตลาดและแนวโน้มเทคโนโลยีเปลี่ยนแปลงอย่างรวดเร็ว รายงานนี้สะท้อนสภาพตลาด ณ วันก่อนเผยแพร่ ข้อมูลที่เกี่ยวข้องอาจล้าสมัยไปตามกาลเวลา FUNDA ไม่มีหน้าที่ต้องปรับปรุงเนื้อหาของรายงานนี้แบบเรียลไทม์</p>
+<p><strong>ทรัพย์สินทางปัญญา การรักษาความลับ และข้อจำกัดการใช้เชิงพาณิชย์</strong></p>
+<p>รายงาน ข้อมูล โมเดล และเนื้อหาทั้งหมดที่บริษัทจัดให้เป็นทรัพย์สินทางปัญญาเฉพาะของบริษัทและได้รับความคุ้มครองตามกฎหมายลิขสิทธิ์และทรัพย์สินทางปัญญา</p>
+<p>ความเป็นเจ้าของสิทธิ์: เว้นแต่จะระบุไว้เป็นอย่างอื่นอย่างชัดแจ้งในข้อตกลงเป็นลายลักษณ์อักษร สิทธิในทรัพย์สินทางปัญญาทั้งหมด (รวมถึงลิขสิทธิ์) ที่เกิดจากหรือเกี่ยวข้องกับรายงานนี้เป็นของบริษัทแต่เพียงผู้เดียว</p>
+<p>การใช้ที่ได้รับอนุญาต: ลูกค้าสถาบันอาจใช้รายงานนี้ภายในองค์กรตามขอบเขตที่นโยบายการกำกับดูแลภายในของตนอนุญาต อย่างไรก็ตาม ห้ามเปิดเผยหรือแบ่งปันกับบุคคลที่สามโดยเด็ดขาด</p>
+<p>ข้อห้ามใช้เชิงพาณิชย์: หากไม่ได้รับความยินยอมเป็นลายลักษณ์อักษรอย่างชัดแจ้งจากบริษัทล่วงหน้า บุคคลหรือนิติบุคคลใดไม่อาจทำซ้ำ เผยแพร่ซ้ำ แจกจ่าย ขายต่อ บรรจุใหม่ หรือใช้รายงานนี้หรือส่วนใดส่วนหนึ่งเพื่อวัตถุประสงค์เชิงพาณิชย์หรือแสวงหากำไร</p>
+<p>การดำเนินคดี: บริษัทขอสงวนสิทธิ์ในการใช้มาตรการทางกฎหมายและเรียกร้องทั้งหมดที่มีต่อการใช้เชิงพาณิชย์ที่ไม่ได้รับอนุญาต การแจกจ่ายซ้ำ หรือการละเมิดสิทธิในทรัพย์สินทางปัญญาของบริษัท</p>
+<p><strong>ข้อความเกี่ยวกับการคาดการณ์อนาคตและข้อสงวนสิทธิ์</strong></p>
+<p>รายงานนี้อาจมีข้อความที่มองไปข้างหน้า รวมถึงการพยากรณ์ ประมาณการ และการวิเคราะห์แนวโน้มอุตสาหกรรม ข้อความเหล่านี้อยู่ภายใต้ความเสี่ยงและความไม่แน่นอนที่อาจทำให้ผลจริงแตกต่างอย่างมีนัยสำคัญจากที่คาดไว้ บริษัทไม่รับผิดชอบต่อความสูญเสียทางตรง ทางอ้อม หรือที่เป็นผลสืบเนื่องใด ๆ ที่เกิดจากการใช้หรือการพึ่งพาเนื้อหาของรายงานนี้</p>
+
+
+</div>
+
+</section>
+<section class="rn-sec has-rail" id="rn-p-s5" role="tabpanel" aria-labelledby="rn-t-s5" hidden>
+<div class="rn-col">
+<h2><span class="rn-num">05</span><span>เชิญเพื่อนและรับรางวัล</span></h2>
+
+<p>หากคุณชอบ FUNDA แชร์ให้เพื่อน และรับรางวัลเมื่อพวกเขาสมัครรับ</p>
+<p>เชิญเพื่อน · ถูกใจ · แสดงความเห็น · รีโพสต์</p>
+<hr>
+
+
+</div>
+
+</section>
+<section class="rn-sec" id="rn-p-s6" role="tabpanel" aria-labelledby="rn-t-s6" hidden>
+<div class="rn-col rn-wide">
+<div class="rn-takeaways"><div class="rn-label"><span class="rn-th">ประเด็นสำคัญ</span><span class="rn-en">Key takeaways</span></div><ol>
+<li><strong>🛡️ ข่าวลือ RSA ยังไม่มีหลักฐาน แต่แรงกระเพื่อมจริง</strong> — ยังไม่มีการ factor RSA-2048 ไม่มีการเปลี่ยนไทม์ไลน์ NIST และไม่มีการเพิกถอนใบรับรองฉุกเฉิน แต่งานวิจัย lattice ของ Anthropic ทำให้ crypto-agility และ post-quantum ถูกดึงเข้ามาอยู่ในงบปี 2027</li>
+<li><strong>💰 ขนาดตลาดความปลอดภัยของโมเดล</strong> — FUNDA ประเมินจากราว $5–7 พันล้านเป็น $50–70 พันล้าน โดย 20–30% ตกกับผู้ให้บริการด้านความปลอดภัย และการแก้ไขผ่าน coding agent ยังเป็น upside</li>
+<li><strong>⚖️ Upside อาจเล็กกว่าที่คาด</strong> — การแก้ส่วนใหญ่เป็นแค่การขยับเวอร์ชัน การแก้ upstream เขียนครั้งเดียว และ Microsoft กับ Google มีโมเดลไซเบอร์ของตัวเอง ทำให้ token premium ปกป้องยาก</li>
+<li><strong>🏦 ธนาคารเริ่มเพิ่มงบ token เพื่อความปลอดภัย</strong> — องค์กรที่ถูกกำกับเข้มงวดใช้โมเดลที่แรงที่สุดสแกนช่องโหว่ ซึ่งอาจเป็นตัวขับ ARR ใหม่ของผู้ให้บริการ LLM</li>
+<li><strong>⏱️ ความเร็วของการเร่งตัวสำคัญเท่าขนาด</strong> — การสแกนจะเป็นรายจ่ายประจำก็ต่อเมื่อการแก้ไขตามทัน และผู้ซื้อยังระแวงที่จะให้โมเดลภายนอกสแกนเครือข่ายหรือย้ายข้อมูลอ่อนไหวออกนอกสภาพแวดล้อมตัวเอง</li>
+<li><strong>📊 ผลประกอบการซอฟต์แวร์ผสม</strong> — OKTA ดีกว่ากรอบ guidance, RBRK NNARR ต่ำกว่าเป้า buy-side, CRM guidance Q4 อ่อน, MDB Atlas ยังไม่เร่งตัว</li>
+<li><strong>🔗 AI Supply Chain: 2027 ไม่มีความเสี่ยงขาลง</strong> — ความเสี่ยงอยู่ที่ปี 2028 ให้จับตาคำสั่งซื้อช่วง 27Q2 สต็อกหน่วยความจำของ CSP และ capex ของ TSMC</li>
+<li><strong>🖥️ GPU spot อ่อนตัว</strong> — ดัชนี B300 ลง 4.1% เหลือ $6.71 ต่อ GPU-ชั่วโมง และ AWS B300 spot ลดลงสัปดาห์ที่สองติดต่อกัน ส่วนลดเทียบ on-demand $23.60 ขยายเป็น 62%</li>
+</ol>
+<hr></div>
+</div>
+</section>
+<section class="rn-sec rn-refs" id="rn-p-refs" role="tabpanel" aria-labelledby="rn-t-refs" hidden>
+<div class="rn-col rn-wide"><div class="rn-label"><span class="rn-th">แหล่งอ้างอิง</span><span class="rn-en">References &amp; sources</span></div><ul>
+<li>[Weekly|Cybersecurity as an Potential LLM ARR Driver — FUNDA, 2026-12-07](2026-12-07_-_WeeklyCybersecurity_as_an_Potential_LLM_ARR_Driver_-_id3135.pdf)</li>
+</ul></div>
+</section>
+<footer class="rn-foot">
+FundaAI<span class="rn-sep">·</span><span class="rn-th">บทวิเคราะห์นี้จัดทำเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</span><span class="rn-en">For informational purposes only. Not investment advice.</span>
+</footer>
+<script>
+(function(){
+var root=document.documentElement,bar=document.querySelector('.rn-tabs');
+if(!bar)return;
+var tabs=[].slice.call(bar.querySelectorAll('.rn-tab')),
+    pill=bar.querySelector('.rn-pill'),
+    wrap=document.querySelector('.rn-tabwrap'),
+    anchor=document.querySelector('.rn-tabanchor'),
+    PAD=5;
+
+/* D1 — the pill is driven by MEASURED geometry, so it tracks the real label at
+   whatever face the reader's machine resolved, with no width formula to drift. */
+function movePill(){
+  var on=bar.querySelector('.rn-tab[aria-selected="true"]');
+  if(!on||!pill)return;
+  pill.style.width=on.offsetWidth+'px';
+  pill.style.transform='translateX('+(on.offsetLeft-PAD)+'px)';
+}
+/* liquid-segmented.js:scrollToIndex — smooth-CENTRE the active option, and no-op
+   when the options already fit. `scroll-behavior:smooth` is deliberately not in the
+   shell CSS (it fights the drag handler, which writes scrollLeft per pointermove),
+   so smoothness is per call. The DOM path is used, not the widths path: D1 — we
+   measure. This replaced scrollIntoView({inline:'nearest'}), which only nudged a
+   deep tab barely into view; a 13-tab bar could sit with tab 11 hard against the
+   right edge. */
+function centreTab(t){
+  /* a wheel animation still decaying would fight this smooth scrollTo — hand over. */
+  if(typeof wheelStop==='function')wheelStop();
+  if(bar.scrollWidth<=bar.clientWidth+1)return;
+  var to=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+  to=Math.max(0,Math.min(bar.scrollWidth-bar.clientWidth,to));
+  if(bar.scrollTo)bar.scrollTo({left:to,behavior:'smooth'});else bar.scrollLeft=to;
+}
+function select(id,scroll){
+  tabs.forEach(function(t){
+    var on=t.getAttribute('data-sec')===id;
+    t.setAttribute('aria-selected',on?'true':'false');
+    if(on)centreTab(t);
+  });
+  [].forEach.call(document.querySelectorAll('.rn-sec'),function(s){
+    var on=s.id==='rn-p-'+id;
+    s.classList.toggle('is-on',on);
+    if(on)s.removeAttribute('hidden');else s.setAttribute('hidden','');
+  });
+  movePill();
+  /* README §Tab switching — only pull the page UP to the bar; never shove a reader
+     who is already above it. The anchor is measured instead of the wrapper because
+     a pinned sticky element reports its pinned position, not its flow position. */
+  if(scroll!==false&&anchor){
+    var top=anchor.getBoundingClientRect().top+window.pageYOffset;
+    if(window.pageYOffset>top)window.scrollTo(0,Math.max(0,top-10));
+  }
+}
+
+/* drag-to-pan, per design/Tabbar.js:dragScroll — a move past 4px marks the gesture
+   as a drag and swallows the click that follows, so panning never switches tabs.
+
+   🔒 Deliberately NO setPointerCapture, unlike the Tabbar.js reference. Capturing
+   on the capsule retargets the whole rest of the gesture to it — measured here as
+   `pointerdown -> BUTTON.rn-tab` but `pointerup -> DIV.rn-tabs` and
+   `click -> DIV.rn-tabs` — so the per-tab click listeners never fire and EVERY tab
+   is dead to the mouse. Window-level move/up listeners give the one thing capture
+   was for (panning continues when the pointer leaves the capsule) while leaving
+   the click on the button, which also keeps jump-nav's programmatic
+   `it.el.click()` and keyboard activation on the single, normal code path. */
+var drag=null,dragged=false;
+bar.addEventListener('pointerdown',function(e){
+  drag={x:e.clientX,left:bar.scrollLeft,moved:false};dragged=false;
+  bar.classList.add('is-drag');
+});
+window.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x;
+  if(Math.abs(dx)>4)drag.moved=true;
+  bar.scrollLeft=drag.left-dx;
+});
+function endDrag(){
+  if(!drag)return;
+  bar.classList.remove('is-drag');
+  dragged=drag.moved;drag=null;
+  if(dragged)setTimeout(function(){dragged=false},0);
+}
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',endDrag);
+
+/* D20 — wheel-to-pan. D17 refused design/Tabbar.js:wheelScroll for a real reason: a
+   non-passive listener that ALWAYS preventDefaults, on a bar pinned over a long
+   article, freezes the page whenever the cursor happens to rest on it. That objection
+   is answered here rather than overridden — the event is consumed ONLY when the bar
+   can actually absorb it, so scrolling always chains back to the page:
+     · the bar does not overflow             -> not consumed
+     · already at that end of the track      -> not consumed
+   Easing runs in a rAF loop instead of writing scrollLeft straight: a notched wheel
+   delivers one ~100px jump per detent, which reads as a snap, not a scroll.
+   `scroll-behavior:smooth` deliberately stays OUT of the shell CSS (it fights the drag
+   handler, which writes scrollLeft per pointermove), so smoothness is per-gesture —
+   the same way centreTab() does it. A pointerdown cancels the animation so a drag
+   never fights a decaying wheel. */
+/* 🔒 The eased position is tracked in wPos, NOT read back from scrollLeft. Reading it
+   back never converges: as the remaining distance shrinks the per-frame step goes
+   sub-pixel, the browser rounds the write away, scrollLeft stops changing, and the
+   distance therefore never falls under the .5 exit threshold — an rAF loop that spins
+   for as long as the page is open. Measured 2026-08-31: parked at 238 of a 240 target
+   with the loop still running after 4s. */
+var wTo=null,wRaf=0,wPos=0;
+function wheelStop(){
+  if(wRaf)cancelAnimationFrame(wRaf);
+  wRaf=0;wTo=null;bar.style.scrollSnapType='';
+}
+function wheelStep(){
+  var max=bar.scrollWidth-bar.clientWidth,
+      want=Math.max(0,Math.min(max,wTo)),d=want-wPos;
+  if(Math.abs(d)<.5){wPos=want;bar.scrollLeft=want;wheelStop();return}
+  wPos+=d*.22;bar.scrollLeft=wPos;
+  wRaf=requestAnimationFrame(wheelStep);
+}
+bar.addEventListener('wheel',function(e){
+  var max=bar.scrollWidth-bar.clientWidth;
+  /* 🔒 The ONLY escape hatch: a bar whose tabs already fit has nothing to pan, so it
+     must not swallow the page's scroll. Everything else below is deliberate capture. */
+  if(max<=0)return;
+  /* deltaMode 1 = lines (some mice); 16px is the conventional line box. */
+  var k=e.deltaMode===1?16:1,
+      d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*k;
+  if(!d)return;
+  var at=wTo===null?bar.scrollLeft:wTo;
+  /* 🔒 NO end-chaining. The pointer is on the bar, so the gesture belongs to the bar,
+     even at the end of the track — user directive 2026-09-01, after seeing the chaining
+     version: "แก้ tabbar scroll แค่ใน tabbar เมื่อ mouse ชี้เท่านั้น". Scoping to "when the
+     mouse points at it" needs no code: the listener is on `bar`, and a wheel over body text
+     is not consumed (measured, and it is a fixture). */
+  e.preventDefault();
+  /* 🔒 Snap fights a programmatic scroll: with `scroll-snap-type:x` live, writing
+     scrollLeft per frame settles SHORT — measured 272px for a requested 300. An active
+     pointer drag gets this latitude from the browser for free, which is why the drag
+     handler never needed it. Suspend for the animation, restore in wheelStop(). */
+  if(wTo===null)wPos=bar.scrollLeft;   /* fresh gesture — seed from where we are */
+  bar.style.scrollSnapType='none';
+  wTo=Math.max(0,Math.min(max,at+d));
+  if(!wRaf)wRaf=requestAnimationFrame(wheelStep);
+},{passive:false});
+bar.addEventListener('pointerdown',wheelStop);
+
+tabs.forEach(function(t){
+  t.addEventListener('click',function(){
+    if(dragged)return;
+    select(t.getAttribute('data-sec'),true);
+  });
+});
+/* Keyboard: a tablist is expected to move with the arrow keys. */
+bar.addEventListener('keydown',function(e){
+  var i=tabs.indexOf(document.activeElement);
+  if(i<0)return;
+  var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:
+        e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;
+  if(j<0||j>=tabs.length)return;
+  e.preventDefault();tabs[j].focus();select(tabs[j].getAttribute('data-sec'),false);
+});
+
+/* Tab labels swap their single text node rather than stacking two spans, so
+   jump-nav keeps reading one label of one language. See the note in render(). */
+function applyLang(l){
+  tabs.forEach(function(t){
+    t.textContent=t.getAttribute(l==='en'?'data-en':'data-th')||t.textContent;
+    var full=t.getAttribute(l==='en'?'data-en-full':'data-th-full');
+    if(full)t.setAttribute('title',full);
+  });
+  publishSections(l);
+  movePill();                        /* labels changed width */
+}
+
+/* Hand the floating jump sheet this page's sections. Its auto-detect reads only
+   VISIBLE headings, which on a tabbed page is the one open panel — so without this
+   the sheet offers a single row. __jnSections is the documented override and makes
+   it a pure table of contents. */
+function publishSections(l){
+  window.__jnSections=tabs.map(function(t){
+    return {id:'rn-p-'+t.getAttribute('data-sec'),
+            label:t.getAttribute(l==='en'?'data-en':'data-th')||t.textContent};
+  });
+}
+/* Those rows are anchors that jump-nav only scrollIntoViews, and the target panel
+   is hidden until its tab is active — so switch the tab here. Delegated on
+   document because jump-nav rebuilds the rows on every open; it preventDefaults
+   but never stops propagation, so this still fires. */
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('.jn-item'):null;
+  if(!a)return;
+  var h=a.getAttribute('href')||'';
+  if(h.lastIndexOf('#rn-p-',0)!==0)return;
+  select(h.slice(6),true);
+});
+publishSections(root.getAttribute('data-lang')||'th');
+
+/* §2 language toggle — a two-option segmented control. Both options are always in
+   the DOM; the pill marks the active one and is MEASURED, exactly like the tab
+   pill (D1), so it tracks the label at whatever face the reader's machine resolved
+   rather than at the README's glyph-width formula. */
+var lang=document.getElementById('rn-lang'),
+    lopts=lang?[].slice.call(lang.querySelectorAll('.rn-lopt')):[],
+    lpill=lang?lang.querySelector('.rn-lpill'):null,
+    LPAD=4;
+function moveLangPill(){
+  var on=lang&&lang.querySelector('.rn-lopt[aria-pressed="true"]');
+  if(!on||!lpill)return;
+  lpill.style.width=on.offsetWidth+'px';
+  lpill.style.transform='translateX('+(on.offsetLeft-LPAD)+'px)';
+}
+lopts.forEach(function(o){
+  o.addEventListener('click',function(){
+    var next=o.getAttribute('data-lang-opt');
+    if(root.getAttribute('data-lang')===next)return;
+    lopts.forEach(function(x){
+      x.setAttribute('aria-pressed',x===o?'true':'false');
+    });
+    root.setAttribute('data-lang',next);
+    moveLangPill();
+    applyLang(next);
+  });
+});
+
+function remeasure(){movePill();moveLangPill();}
+window.addEventListener('resize',remeasure);
+/* Fonts settle after first paint and would leave both pills on stale geometry. */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
+remeasure();
+/* liquid-segmented.js: "call once from componentDidMount so a bar that opens on a
+   later tab isn't parked at the far left". */
+var first=bar.querySelector('.rn-tab[aria-selected="true"]');
+if(first)centreTab(first);
+})();
+</script>
+<!-- shared hub nav (article reading widget — inject_article_widgets.py) -->
+
+
+</body></html>
